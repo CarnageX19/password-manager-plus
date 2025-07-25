@@ -1,6 +1,5 @@
 import { useState,useEffect } from "react";
 
-
 function PasswordBar()
 {   
     const randomString = ({length = 11, symbols = false} = {}) =>{
@@ -27,12 +26,17 @@ function PasswordBar()
         setRange(newRange);
     }
 
+    const userTypedPassword = (newPassword)=>{
+        setPassword(newPassword)
+    }
+
     useEffect(()=>{
         setPassword(randomString({length:range,symbols:useSymbols}))
     },[useSymbols,range])
 
     return(<div id="password-bar">
-        <input type="text" value={password}/>
+        <span id="heading-text"> Password Manager</span>
+        <input type="text" value={password} onChange={(e)=>userTypedPassword(e.target.value)}/>
         <button onClick={()=> setPassword(randomString({length:range,symbols:useSymbols}))}> Generate New</button>
         <div id="password-modifers">
             <input type="checkbox" onChange={()=>{addSymbols()}}/>
