@@ -1,4 +1,4 @@
-import { useState,useEffect } from "react";
+import { useState,useEffect,useRef } from "react";
 
 function PasswordBar()
 {   
@@ -17,6 +17,7 @@ function PasswordBar()
     const [password,setPassword] = useState(randomString());
     const [useSymbols,setUseSymbols] = useState(false)
     const [range,setRange] = useState(11)
+    const passwordRef = useRef(null)
 
     const addSymbols = ()=>{
         setUseSymbols((prev) => !prev)
@@ -30,13 +31,22 @@ function PasswordBar()
         setPassword(newPassword)
     }
 
+    const copyToClipboard = ()=>{
+        passwordRef.current.select();
+        passwordRef.current.setSelectionRange(0,99999);
+        navigator.clipboard.writeText(passwordRef.current.value);
+    }
+
     useEffect(()=>{
         setPassword(randomString({length:range,symbols:useSymbols}))
     },[useSymbols,range])
 
     return(<div id="password-bar">
         <span id="heading-text"> Password Manager</span>
-        <input type="text" value={password} onChange={(e)=>userTypedPassword(e.target.value)}/>
+        <input type="text" value={password} ref={passwordRef} onChange={(e)=>userTypedPassword(e.target.value)}/>
+        <button onClick={copyToClipboard}>
+            <i class="fa-regular fa-copy"></i>
+        </button>
         <button onClick={()=> setPassword(randomString({length:range,symbols:useSymbols}))}> Generate New</button>
         <div id="password-modifers">
             <input type="checkbox" onChange={()=>{addSymbols()}}/>
