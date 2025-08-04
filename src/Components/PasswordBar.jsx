@@ -1,5 +1,5 @@
 import { useState,useEffect,useRef } from "react";
-
+import "../Styles/PasswordBar.css"
 function PasswordBar()
 {   
     const randomString = ({length = 11, symbols = false} = {}) =>{
@@ -41,20 +41,31 @@ function PasswordBar()
         setPassword(randomString({length:range,symbols:useSymbols}))
     },[useSymbols,range])
 
-    return(<div id="password-bar">
-        <span id="heading-text"> Password Manager</span>
-        <input type="text" value={password} ref={passwordRef} onChange={(e)=>userTypedPassword(e.target.value)}/>
-        <button onClick={copyToClipboard}>
-            <i class="fa-regular fa-copy"></i>
-        </button>
-        <button onClick={()=> setPassword(randomString({length:range,symbols:useSymbols}))}> Generate New</button>
-        <div id="password-modifers">
-            <input type="checkbox" onChange={()=>{addSymbols()}}/>
-            <span>Add Symbols</span>
-            <input type="range" min="2" max="50" value={range} onChange={(e)=>{handleRangeChange(e.target.value)}}/>
-            <span id="displayRange"> {range} </span>
+    return(
+        <div id="page">
+            <div id="heading-text">
+                Password Generator
+            </div>
+            <div id="password-container">
+                <div id="password-bar">
+                    <input type="text" id="password" value={password} ref={passwordRef} onChange={(e)=>userTypedPassword(e.target.value)}/>
+                    <button onClick={copyToClipboard} id="copy">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                    <button onClick={()=> setPassword(randomString({length:range,symbols:useSymbols}))}> Generate</button>
+                </div>
+                <div id="password-modifers">
+                    <span>Add Symbols</span>
+                    <input type="checkbox" onChange={()=>{addSymbols()}}/>
+                    <div id="password-length">
+                        <span>Adjust Password Length </span>
+                        <input type="range" min="2" max="50" value={range} onChange={(e)=>{handleRangeChange(e.target.value)}}/>
+                        <span id="displayRange"> {range} </span>
+                    </div>
+                </div>
+            </div>
         </div>
-        </div>)
+        )
 }
 
 export default PasswordBar;
