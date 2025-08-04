@@ -1,11 +1,18 @@
 import './App.css'
-import { PasswordBar } from './Components'
+import { PasswordBar,Login,Signup } from './Components'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 
 function App() {
 
   return (
     <>
-      <PasswordBar />
+      <Router>
+        <Routes>
+          <Route path='/' element={<PasswordBar/>}/>
+          <Route path='/login' element={<Login/>}/>
+          <Route path='/signup' element={<Signup/>}/>
+        </Routes>
+      </Router>
     </>
   )
 }
