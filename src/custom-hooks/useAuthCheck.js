@@ -1,4 +1,4 @@
-//generate access/refresh token
+//generate access/refresh token, returns 1 if refresh token is valid, 0 if expired
 import { useEffect,useState } from "react";
 
 const useAuthCheck = ()=>{
@@ -8,6 +8,8 @@ const useAuthCheck = ()=>{
     const [verified,setVerified] = useState(false);
     const [responseMsg,setResponseMsg] = useState('');
     const [errorMsg,setErrorMsg] = useState('');
+    const [username,setUsername] = useState('');
+    const [loading,setLoading] = useState(true)
 
     useEffect(()=>{
         const istokenValid = async()=>{
@@ -18,16 +20,15 @@ const useAuthCheck = ()=>{
                     },
                 })
                 const data = await resp.json();
-                console.log(`isTokenValid: Data from server: ${JSON.stringify(data)}`);
                 if(!resp.ok)//access token expired 
                 {
-                    console.log('Access Token expired')
                     return false;
                 }
                 else//acess token is still fresh
                 {
                     setVerified(true);
-                    setResponseMsg('Authorised');
+                    setResponseMsg(1);
+                    setUsername(data.username)
                     return true;
                 }
             }
@@ -40,7 +41,7 @@ const useAuthCheck = ()=>{
                 if(!ref.ok)//refresh token also expired
                 {
                     setVerified(false)
-                    setResponseMsg('Login Expired');
+                    setResponseMsg(0);
                     setErrorMsg('Login Expired');
                 }
                 else
@@ -48,7 +49,7 @@ const useAuthCheck = ()=>{
                     const data = await ref.json()//server sent a new access token
                     console.log(`refreshToken: Data from server: ${JSON.stringify(data)}`);
                     localStorage.setItem('pmjwt',data.token)
-                    istokenValid();
+                    await istokenValid();
                 }
             }
             
@@ -56,12 +57,13 @@ const useAuthCheck = ()=>{
                 const isValid = await istokenValid();
                 if(!isValid)//if access token has expired, generate new access token with refresh token
                     await refreshToken()
+                setLoading(false);
             }
     
             tokenVerifyandRefresh()
     
     },[])
-    return [verified,responseMsg,errorMsg];
+    return [verified,responseMsg,errorMsg,username,loading];
 }
 
 export default useAuthCheck;

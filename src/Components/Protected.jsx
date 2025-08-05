@@ -3,21 +3,27 @@ import useAuthCheck from "../custom-hooks/useAuthCheck";
 
 function Protected()
 {
-    const [verified,r,e] = useAuthCheck()
+    const [verified,r,e,u,loading] = useAuthCheck()
     
     const [response,setResponse] = useState('');
-    const [error,setError] = useState('')
+    const [error,setError] = useState('');
 
     useEffect(()=>{
-        setError(e)
-        setResponse(r)
-    },[r,e])
-    return(
-        <div>
-            <p>{response}</p>
-            <p style={{color:'red'}}>{error}</p>
-        </div>
-    )
+        if(!loading)
+        {
+            setError(e)
+            setResponse(r==0 ? `Token expired` : `Welcome ${u}`)
+        }
+    },[r,e,u,loading])
+    if(loading)
+        return (<p> Loading...</p>)
+    else
+        return(
+            <div>
+                <p>{response}</p>
+                <p style={{color:'red'}}>{error}</p>
+            </div>
+        )
 }
 
 export default Protected;
