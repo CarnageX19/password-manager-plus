@@ -1,39 +1,29 @@
 import { useNavigate } from "react-router-dom";
 import {useState} from 'react'
+import { useDispatch } from "react-redux";
+import { setUser } from "../redux-slices/userLoginSlice";
 import '../Styles/globalStyles.css';
+import generateToken from "../services/generateToken"
 
 function Login()
 {
     const navigate = useNavigate();
     const [username,setUsername] = useState("");
     const [password,setPassword] = useState("");
-    const [message,setMessage]=useState("")
+    const [message,setMessage]=useState("");
+    const dispatch = useDispatch();
     const serverUrl = import.meta.env.VITE_BACKEND_URL;
 
     const handleLogin = async (username,password)=>{
-        const resp = await fetch(`${serverUrl}/login`,{
-            method:'POST',
-            credentials:'include',//include credentials (cookies) in the api call
-            headers:{
-                'Content-Type':'application/json',
-            },
-            body:JSON.stringify({username,password}),
-        });
+        const [isTokenGenerated,responseMsg] = await generateToken(username,password);
 
-        const data = await resp.json();
-        const {response,token} = data;//this token is the temporary access token
-
-        if(response == 0)
-            setMessage('User doesnt exists');
-        else if(response==-1)
-            setMessage('Incorrect Password');
-        else if(response == 2)
-            setMessage('Server Error')
-        else
+        if(isTokenGenerated)
         {
-            localStorage.setItem('pmjwt',token);//access token in localStorage
-            navigate('/protected')
+            dispatch(setUser(username));
+            navigate('/protected');
         }
+        else
+            setMessage(responseMsg);
     }
 
     return (

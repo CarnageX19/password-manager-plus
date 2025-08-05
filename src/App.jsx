@@ -1,5 +1,5 @@
 import './App.css'
-import { PasswordBar,Login,Signup } from './Components'
+import { PasswordBar,Login,Signup, Protected } from './Components'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 
 function App() {
@@ -11,6 +11,7 @@ function App() {
           <Route path='/' element={<PasswordBar/>}/>
           <Route path='/login' element={<Login/>}/>
           <Route path='/signup' element={<Signup/>}/>
+          <Route path='/protected' element={<Protected/>}/>
         </Routes>
       </Router>
     </>

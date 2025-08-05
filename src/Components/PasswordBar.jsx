@@ -1,5 +1,7 @@
 import { useState,useEffect,useRef } from "react";
-import "../Styles/PasswordBar.css"
+import "../Styles/PasswordBar.css";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 function PasswordBar()
 {   
     const randomString = ({length = 11, symbols = false} = {}) =>{
@@ -15,9 +17,11 @@ function PasswordBar()
     }
 
     const [password,setPassword] = useState(randomString());
-    const [useSymbols,setUseSymbols] = useState(false)
-    const [range,setRange] = useState(11)
-    const passwordRef = useRef(null)
+    const [useSymbols,setUseSymbols] = useState(false);
+    const [range,setRange] = useState(11);
+    const passwordRef = useRef(null);
+    const navigate = useNavigate();
+    const username = useSelector((state) => state.userLoggedIn.userLoggedIn)
 
     const addSymbols = ()=>{
         setUseSymbols((prev) => !prev)
@@ -45,7 +49,11 @@ function PasswordBar()
         <div id="page">
             <div id="heading-text">
                 Password Generator
+                <div id = "login-button" >
+                    {username || <button onClick={()=>{navigate('/login')}}> Login</button>}
+                </div>
             </div>
+
             <div id="password-container">
                 <div id="password-bar">
                     <input type="text" id="password" value={password} ref={passwordRef} onChange={(e)=>userTypedPassword(e.target.value)}/>
