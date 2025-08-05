@@ -2,8 +2,9 @@ import { useState,useEffect,useRef } from "react";
 import "../Styles/PasswordBar.css";
 import { useNavigate } from "react-router-dom";
 import { useSelector,useDispatch } from "react-redux";
-import {logout} from "../redux-slices/userLoginSlice"//for flushing username state variable
+import {logout,setUser} from "../redux-slices/userLoginSlice"//for flushing username state variable
 import logoutUser from "../services/logout";//for api call and cookie clear
+import checkLoginStatus from "../services/checkLoginStatus";
 
 function PasswordBar()
 {   
@@ -53,7 +54,19 @@ function PasswordBar()
 
     useEffect(()=>{
         setPassword(randomString({length:range,symbols:useSymbols}))
-    },[useSymbols,range])
+    },[useSymbols,range]);
+
+    useEffect(()=>{
+        const refreshLoginStatus = async()=>{
+            const userName = await checkLoginStatus();
+            if(userName)
+                dispatch(setUser(userName));
+            else
+                dispatch(logout())
+        }
+
+        refreshLoginStatus();
+    },[])
 
     return(
         <div id="page">

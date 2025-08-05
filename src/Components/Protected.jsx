@@ -1,26 +1,35 @@
 import { useEffect, useState } from "react";
-import useAuthCheck from "../custom-hooks/useAuthCheck";
+import authCheck from "../services/authCheck";
 
 function Protected()
 {
-    const [verified,r,e,u,loading] = useAuthCheck()
+    
     
     const [response,setResponse] = useState('');
     const [error,setError] = useState('');
+    const [loading,setLoading] = useState(true);
+    const [username,setUsername]  = useState('');
 
     useEffect(()=>{
-        if(!loading)
-        {
-            setError(e)
-            setResponse(r==0 ? `Token expired` : `Welcome ${u}`)
+        const checkAuth = async()=>{
+            const [verified,r,e,u,l] = await authCheck();
+            if(!l)
+            {
+                setResponse(r);
+                setError(e);
+                setLoading(l);
+                setUsername(u);
+            }
         }
-    },[r,e,u,loading])
+
+        checkAuth();
+    },[])
     if(loading)
         return (<p> Loading...</p>)
     else
         return(
             <div>
-                <p>{response}</p>
+                <p>{response == 1 ? `Welcome ${username}`:`error`}</p>
                 <p style={{color:'red'}}>{error}</p>
             </div>
         )

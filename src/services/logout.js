@@ -5,9 +5,6 @@ const logout = async() => {
         method:'POST',
         credentials:'include',
     })
-    const data = await response.json()
-    console.log(data)
-
     if(response.ok)
     {
         localStorage.removeItem('pmjwt');
