@@ -3,7 +3,7 @@ import {useState} from 'react'
 import { useDispatch } from "react-redux";
 import { setUser } from "../redux-slices/userLoginSlice";
 import '../Styles/globalStyles.css';
-import generateToken from "../services/generateToken"
+import login from "../services/login"
 
 function Login()
 {
@@ -12,15 +12,14 @@ function Login()
     const [password,setPassword] = useState("");
     const [message,setMessage]=useState("");
     const dispatch = useDispatch();
-    const serverUrl = import.meta.env.VITE_BACKEND_URL;
 
     const handleLogin = async (username,password)=>{
-        const [isTokenGenerated,responseMsg] = await generateToken(username,password);
+        const [isTokenGenerated,responseMsg] = await login(username,password);
 
         if(isTokenGenerated)
         {
             dispatch(setUser(username));
-            navigate('/protected');
+            navigate('/');
         }
         else
             setMessage(responseMsg);

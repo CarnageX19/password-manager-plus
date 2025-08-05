@@ -1,4 +1,4 @@
-const useGenerateToken = async (username,password)=>{
+const login = async (username,password)=>{
     const serverUrl = import.meta.env.VITE_BACKEND_URL;
     let responseMsg = '';
     let tokenGenerated = false;
@@ -8,14 +8,12 @@ const useGenerateToken = async (username,password)=>{
     credentials:'include',//include credentials (cookies) in the api call
     headers:{
         'Content-Type':'application/json',
-            },
-            body:JSON.stringify({username,password}),
+        },
+        body:JSON.stringify({username,password}),
     });
 
     const data = await resp.json();
     const {response,token} = data;//this token is the temporary access token
-
-    console.log(JSON.stringify(data))
 
     if(response == 0)
         responseMsg = 'User doesnt exists';
@@ -34,4 +32,4 @@ const useGenerateToken = async (username,password)=>{
     return [tokenGenerated,responseMsg];
 }
 
-export default useGenerateToken;
+export default login;

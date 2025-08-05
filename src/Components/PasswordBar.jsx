@@ -1,7 +1,10 @@
 import { useState,useEffect,useRef } from "react";
 import "../Styles/PasswordBar.css";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useSelector,useDispatch } from "react-redux";
+import {logout} from "../redux-slices/userLoginSlice"//for flushing username state variable
+import logoutUser from "../services/logout";//for api call and cookie clear
+
 function PasswordBar()
 {   
     const randomString = ({length = 11, symbols = false} = {}) =>{
@@ -21,7 +24,8 @@ function PasswordBar()
     const [range,setRange] = useState(11);
     const passwordRef = useRef(null);
     const navigate = useNavigate();
-    const username = useSelector((state) => state.userLoggedIn.userLoggedIn)
+    const username = useSelector((state) => state.userLoggedIn.userLoggedIn);
+    const dispatch = useDispatch();
 
     const addSymbols = ()=>{
         setUseSymbols((prev) => !prev)
@@ -41,6 +45,12 @@ function PasswordBar()
         navigator.clipboard.writeText(passwordRef.current.value);
     }
 
+    const handleLogout = async()=>{
+        const logoutStatus = await logoutUser();
+        if(logoutStatus)
+            dispatch(logout());
+    }
+
     useEffect(()=>{
         setPassword(randomString({length:range,symbols:useSymbols}))
     },[useSymbols,range])
@@ -49,8 +59,15 @@ function PasswordBar()
         <div id="page">
             <div id="heading-text">
                 Password Generator
-                <div id = "login-button" >
-                    {username || <button onClick={()=>{navigate('/login')}}> Login</button>}
+                <div id="login-button">
+                    {username ? (
+                        <>
+                            <span style={{ marginRight: '8px' }}>{username}</span>
+                            <button onClick={handleLogout}>Logout</button>
+                        </>
+                    ) : (
+                        <button onClick={() => navigate("/login")}>Login</button>
+                    )}
                 </div>
             </div>
 
