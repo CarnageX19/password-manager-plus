@@ -5,6 +5,9 @@ import { useSelector,useDispatch } from "react-redux";
 import {logout,setUser} from "../redux-slices/userLoginSlice"//for flushing username state variable
 import logoutUser from "../services/logout";//for api call and cookie clear
 import checkLoginStatus from "../services/checkLoginStatus";
+import checkMasterPassword from "../services/checkMasterPassword";
+import AddCredentials from "./AddCredentials";
+import SetMasterPassword from "./SetMasterPassword"
 
 function PasswordBar()
 {   
@@ -23,6 +26,8 @@ function PasswordBar()
     const [password,setPassword] = useState(randomString());
     const [useSymbols,setUseSymbols] = useState(false);
     const [range,setRange] = useState(11);
+    const [isMasterPasswordSet, setIsMasterPasswordSet] = useState(false);
+    const [masterPasswordError,setMasterPasswordError] = useState(null);
     const passwordRef = useRef(null);
     const navigate = useNavigate();
     const username = useSelector((state) => state.userLoggedIn.userLoggedIn);
@@ -68,6 +73,19 @@ function PasswordBar()
         refreshLoginStatus();
     },[])
 
+    useEffect(() => {
+        const checkMasterPasswordStatus = async () => {
+            const [status, errorMsg] = await checkMasterPassword();
+            setIsMasterPasswordSet(status);
+            setMasterPasswordError(errorMsg);
+        };
+
+        if (username) {
+            checkMasterPasswordStatus();
+        }
+    }, [username]); 
+
+
     return(
         <div id="page">
             <div id="heading-text">
@@ -85,6 +103,13 @@ function PasswordBar()
             </div>
 
             <div id="password-container">
+                {username && isMasterPasswordSet && <AddCredentials password = {password}/>}
+                {!isMasterPasswordSet && (masterPasswordError)}
+                {!isMasterPasswordSet && username && (
+                <SetMasterPassword onMasterPasswordSet={() => {
+                    setIsMasterPasswordSet(true);
+                    }} />
+                )}
                 <div id="password-bar">
                     <input type="text" id="password" value={password} ref={passwordRef} onChange={(e)=>userTypedPassword(e.target.value)}/>
                     <button onClick={copyToClipboard} id="copy">

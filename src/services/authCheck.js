@@ -1,6 +1,6 @@
 //generate access/refresh token, returns 1 if refresh token is valid, 0 if expired
 
-const useAuthCheck = async ()=>{
+const authCheck = async ()=>{
     const serverUrl = import.meta.env.VITE_BACKEND_URL;
 
     let verified = false;
@@ -41,14 +41,16 @@ const useAuthCheck = async ()=>{
         {
             verified=false;
             response=0;
-            errorMsg = 'Login Expired'
+            errorMsg = 'Login Expired';
         }
         else
         {
             const data = await ref.json()//server sent a new access token
-            console.log(`refreshToken: Data from server: ${JSON.stringify(data)}`);
-            localStorage.setItem('pmjwt',data.token)
-            await istokenValid();
+            localStorage.setItem('pmjwt',data.token);
+            verified=true;
+            response=1;
+            username = data.username;
+            return true;
         }
     }
             
@@ -63,4 +65,4 @@ const useAuthCheck = async ()=>{
     return [verified,response,errorMsg,username,loading];
 }
 
-export default useAuthCheck;
+export default authCheck;

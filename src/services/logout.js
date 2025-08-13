@@ -1,5 +1,4 @@
 const logout = async() => {
-    console.log('Trying to logout');
     const serverUrl = import.meta.env.VITE_BACKEND_URL;
     const response = await fetch(`${serverUrl}/logout`,{
         method:'POST',
