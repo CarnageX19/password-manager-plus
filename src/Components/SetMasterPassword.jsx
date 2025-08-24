@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import setMasterPin from "../services/setMasterPin";
+import "../Styles/SetMasterPassword.css"
 
 function SetMasterPassword({ onMasterPasswordSet }) {
     const [pin, setPin] = useState("");
@@ -32,7 +33,7 @@ function SetMasterPassword({ onMasterPasswordSet }) {
     };
 
     return (
-        <div style={{ maxWidth: "300px" }}>
+        <div className="set-master-bar">
             <div style={{ display: "flex", alignItems: "center" }}>
                 <input
                     type={showPin ? "text" : "password"}
@@ -41,17 +42,12 @@ function SetMasterPassword({ onMasterPasswordSet }) {
                     onChange={(e) => handlePinChange(e, setPin)}
                     maxLength={6}
                     inputMode="numeric"
-                    style={{ flex: 1 }}
+                    className="pin-input"
                 />
                 <button
                     type="button"
                     onClick={() => setShowPin((prev) => !prev)}
-                    style={{
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        padding: "0 5px"
-                    }}
+                    className="toggle-visibility"
                 >
                     {showPin ? <FaEyeSlash /> : <FaEye />}
                 </button>
@@ -64,20 +60,17 @@ function SetMasterPassword({ onMasterPasswordSet }) {
                 onChange={(e) => handlePinChange(e, setConfirmPin)}
                 maxLength={6}
                 inputMode="numeric"
-                style={{ marginTop: "8px", width: "100%" }}
-            />
-            <input
-                type="button"
-                value="Set Master Password"
-                onClick={handleSubmit}
-                style={{ marginTop: "8px", width: "100%" }}
+                className="pin-input"
             />
 
-            <p style={{ fontSize: "12px", marginTop: "5px" }}>
-                {message}
-            </p>
+            <button onClick={handleSubmit} className="set-btn">
+                Set Master Password
+            </button>
+
+            <p className="msg">{message}</p>
         </div>
     );
+
 }
 
 export default SetMasterPassword;

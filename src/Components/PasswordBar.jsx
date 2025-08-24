@@ -7,7 +7,9 @@ import logoutUser from "../services/logout";//for api call and cookie clear
 import checkLoginStatus from "../services/checkLoginStatus";
 import checkMasterPassword from "../services/checkMasterPassword";
 import AddCredentials from "./AddCredentials";
-import SetMasterPassword from "./SetMasterPassword"
+import SetMasterPassword from "./SetMasterPassword";
+import CredentialPanel from "./CredentialPanel";
+import { FaCopy, FaRedo, FaSignOutAlt, FaSignInAlt, FaUser } from "react-icons/fa";
 
 function PasswordBar()
 {   
@@ -57,6 +59,10 @@ function PasswordBar()
             dispatch(logout());
     }
 
+    const setMasterPasswordTrue = () => {
+          setIsMasterPasswordSet(true)
+    }
+
     useEffect(()=>{
         setPassword(randomString({length:range,symbols:useSymbols}))
     },[useSymbols,range]);
@@ -86,49 +92,85 @@ function PasswordBar()
     }, [username]); 
 
 
-    return(
-        <div id="page">
-            <div id="heading-text">
-                Password Generator
-                <div id="login-button">
-                    {username ? (
-                        <>
-                            <span style={{ marginRight: '8px' }}>{username}</span>
-                            <button onClick={handleLogout}>Logout</button>
-                        </>
-                    ) : (
-                        <button onClick={() => navigate("/login")}>Login</button>
-                    )}
-                </div>
-            </div>
+    return (
+  <div id="page">
+    {/* Header */}
+    <div id="heading-text">
+      Password Generator
+      <div id="login-button">
+        {username ? (
+          <>
+            <span style={{ marginRight: "8px", display: "flex", alignItems: "center" }}>
+              <FaUser style={{ marginRight: "5px" }} /> {username}
+            </span>
+            <button onClick={handleLogout} className="icon-btn" title="Logout">
+              <FaSignOutAlt /> Logout
+            </button>
+          </>
+        ) : (
+          <button onClick={() => navigate("/login")} className="icon-btn" title="Login">
+            <FaSignInAlt /> Login
+          </button>
+        )}
+      </div>
+    </div>
 
-            <div id="password-container">
-                {username && isMasterPasswordSet && <AddCredentials password = {password}/>}
-                {!isMasterPasswordSet && (masterPasswordError)}
-                {!isMasterPasswordSet && username && (
-                <SetMasterPassword onMasterPasswordSet={() => {
-                    setIsMasterPasswordSet(true);
-                    }} />
-                )}
-                <div id="password-bar">
-                    <input type="text" id="password" value={password} ref={passwordRef} onChange={(e)=>userTypedPassword(e.target.value)}/>
-                    <button onClick={copyToClipboard} id="copy">
-                        <i class="fa-regular fa-copy"></i>
-                    </button>
-                    <button onClick={()=> setPassword(randomString({length:range,symbols:useSymbols}))}> Generate</button>
-                </div>
-                <div id="password-modifers">
-                    <span>Add Symbols</span>
-                    <input type="checkbox" onChange={()=>{addSymbols()}}/>
-                    <div id="password-length">
-                        <span>Adjust Password Length </span>
-                        <input type="range" min="2" max="50" value={range} onChange={(e)=>{handleRangeChange(e.target.value)}}/>
-                        <span id="displayRange"> {range} </span>
-                    </div>
-                </div>
-            </div>
+    {/* Password Generator Section */}
+    <div id="password-container">
+      {username && isMasterPasswordSet && <AddCredentials password={password} />}
+      {!isMasterPasswordSet && masterPasswordError}
+      {!isMasterPasswordSet && username && (
+        <SetMasterPassword onMasterPasswordSet={setMasterPasswordTrue} />
+      )}
+
+      {/* Password Input & Actions */}
+      <div id="password-bar">
+        <input
+          type="text"
+          id="password"
+          value={password}
+          ref={passwordRef}
+          onChange={(e) => userTypedPassword(e.target.value)}
+        />
+        <button onClick={copyToClipboard} className="icon-btn" title="Copy">
+          <FaCopy />
+        </button>
+        <button
+          onClick={() => setPassword(randomString({ length: range, symbols: useSymbols }))}
+          className="icon-btn"
+          title="Generate New"
+        >
+          <FaRedo />
+        </button>
+      </div>
+
+      {/* Password Modifiers */}
+      <div id="password-modifiers">
+        <label>
+          <input type="checkbox" onChange={addSymbols} /> Add Symbols
+        </label>
+        <div id="password-length">
+          <span>Password Length:</span>
+          <input
+            type="range"
+            min="2"
+            max="50"
+            value={range}
+            onChange={(e) => handleRangeChange(e.target.value)}
+          />
+          <span className="range-value">{range}</span>
         </div>
-        )
+      </div>
+    </div>
+
+    {/* Floating Credential Panel */}
+    {username && isMasterPasswordSet && (
+      <div id="floating-credentials">
+        <CredentialPanel />
+      </div>
+    )}
+  </div>
+    );
 }
 
 export default PasswordBar;

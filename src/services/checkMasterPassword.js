@@ -15,8 +15,6 @@ const checkMasterPassword = async()=>{
     const data = await resp.json();
     const responseCode = data.responseCode;
 
-    console.log(data)
-
     if(responseCode == 1)
         return [true,null];
     else if(responseCode == 0)

@@ -2,8 +2,8 @@ import { useNavigate } from "react-router-dom";
 import {useState} from 'react'
 import { useDispatch } from "react-redux";
 import { setUser } from "../redux-slices/userLoginSlice";
-import '../Styles/globalStyles.css';
-import login from "../services/login"
+import login from "../services/login";
+import "../Styles/Login.css"
 
 function Login()
 {
@@ -26,14 +26,20 @@ function Login()
     }
 
     return (
-        <div className="flex">
-            <input type="text" placeholder="username" onChange= {e => setUsername(e.target.value)}/>
-            <input type="password" placeholder="password" onChange= {e => setPassword(e.target.value)}/>
-            <input type="button" value="Login" onClick={()=>handleLogin(username,password)}/>
-            <input type="button" value="New? Singup Here" onClick={()=>navigate("/signup")}/>
-            <p style={{color:'red'}}>{message}</p>
+    <div className="auth-page">
+        <div className="auth-card">
+        <h2>Welcome Back!</h2>
+        <input type="text" placeholder="Username" onChange={e => setUsername(e.target.value)} />
+        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
+        <button className="icon-btn" onClick={() => handleLogin(username, password)}>Login</button>
+        <button className="secondary-btn" onClick={() => navigate("/signup")}>
+            New? Signup Here
+        </button>
+        <p>{message}</p>
         </div>
-    )
+    </div>
+    );
+
 }
 
 export default Login;

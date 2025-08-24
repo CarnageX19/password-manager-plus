@@ -1,0 +1,82 @@
+/* === LOGIN / SIGNUP PAGE === */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #f5f7fa;
+  font-family: Arial, sans-serif;
+}
+
+/* === AUTH CARD === */
+.auth-card {
+  background: #ffffff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* === INPUT FIELDS === */
+.auth-card input[type="text"],
+.auth-card input[type="password"] {
+  padding: 10px 12px;
+  font-size: 1rem;
+  border: 2px solid #ccc;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.auth-card input[type="text"]:focus,
+.auth-card input[type="password"]:focus {
+  outline: none;
+  border-color: rgb(20, 100, 240);
+  box-shadow: 0 0 6px rgba(20, 100, 240, 0.4);
+}
+
+/* === BUTTONS === */
+.auth-card .icon-btn {
+  background: rgb(20, 100, 240);
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease-in-out;
+  text-align: center;
+}
+
+.auth-card .icon-btn:hover {
+  background: rgb(15, 80, 200);
+}
+
+/* Secondary buttons (like "signup here") */
+.auth-card .secondary-btn {
+  background: white;
+  color: rgb(20, 100, 240);
+  border: 1px solid rgb(20, 100, 240);
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s ease-in-out, color 0.2s ease-in-out;
+}
+
+.auth-card .secondary-btn:hover {
+  background: rgb(230, 230, 255);
+}
+
+/* Error / message text */
+.auth-card p {
+  margin: 0;
+  color: red;
+  font-size: 0.9rem;
+  text-align: center;
+}

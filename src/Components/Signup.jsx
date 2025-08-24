@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import '../Styles/globalStyles.css';
+import "../Styles/Login.css"
 
 async function signupUser(username,password)
 {
@@ -40,14 +40,20 @@ function Signup()
     }
     
     return (
-        <div className="flex">
-            <p>{message}</p>
-            <input type="text" placeholder="username" onChange= {e => setUsername(e.target.value)}/>
-            <input type="password" placeholder="password" onChange= {e => setPassword(e.target.value)}/>
-            <input type="button" value="Singup" onClick={handleSignup}/>
-            <input type="button" value="Already have an account? Login Here" onClick={()=>navigate('/')}/>
+    <div className="auth-page">
+        <div className="auth-card">
+        <h2>Signup to use Password Manager.</h2>
+        <input type="text" placeholder="Username" onChange={e => setUsername(e.target.value)} />
+        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
+        <button className="icon-btn" onClick={handleSignup}>Signup</button>
+        <button className="secondary-btn" onClick={() => navigate("/login")}>
+            Already have an account? Login Here
+        </button>
+        <p>{message}</p>
         </div>
-    )
+    </div>
+    );
+
 }
 
 export default Signup;

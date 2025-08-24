@@ -1,0 +1,277 @@
+import { useEffect, useState } from "react";
+import fetchCredentials from "../services/fetchCredentials";
+import getPassword from "../services/getPassword"; 
+import updateCredentials from "../services/updateCredentials"; 
+import deleteCredential from "../services/deleteCredentials";
+import MasterPasswordModal from "./MasterPasswordModal"; 
+import updatePassword from "../services/updatePassword"; 
+import { FaEye, FaEyeSlash, FaCopy, FaEdit, FaSave, FaTrash } from "react-icons/fa";
+import '../Styles/CredentialPanel.css';
+
+function CredentialPanel() {
+  const [credsArray, setCredsArray] = useState([]);
+  const [modalAction, setModalAction] = useState(null);
+
+  useEffect(() => {
+    const fetchCreds = async () => {
+      const res = await fetchCredentials();
+      setCredsArray(res);
+    };
+    fetchCreds();
+  }, []);
+
+  /** -------- Modal Actions -------- */
+  const openShowPassword = (creds) => {
+    setModalAction({
+      type: "show",
+      creds,
+      onConfirm: async (masterPass) => {
+        const resp = await getPassword(creds.id, masterPass);
+        if (resp) {
+          setCredsArray((prev) =>
+            prev.map((item) =>
+              item.id === creds.id
+                ? { ...item, password: resp, showPassword: true, visible: false }
+                : item
+            )
+          );
+          return { password: resp };
+        }
+        return -1;
+      }
+    });
+  };
+
+const openUpdateUsername = (creds) => {
+  setModalAction({
+    type: "update-username",
+    creds,
+    onConfirm: async (masterPass) => {
+      const resp = await updateCredentials({ ...creds, master_pass: masterPass });
+      if (resp === 1) {
+        setCredsArray((prev) =>
+          prev.map((item) =>
+            item.id === creds.id ? { ...item, isEditingUsername: false } : item
+          )
+        );
+      }
+      return resp;
+    }
+  });
+};
+
+const openUpdatePassword = (creds) => {
+  setModalAction({
+    type: "update-password",
+    creds,
+    onConfirm: async (masterPass) => {
+      const resp = await updatePassword(
+        creds.id,
+        creds.url,
+        creds.web_username,
+        creds.password, 
+        masterPass
+      );
+
+      if (resp === 1) {
+        setCredsArray((prev) =>
+          prev.map((item) =>
+            item.id === creds.id ? { ...item, isEditingPassword: false } : item
+          )
+        );
+      }
+      return resp; 
+    }
+  });
+};
+
+  const openDeleteCredential = (creds) => {
+    setModalAction({
+      type: "delete",
+      creds,
+      onConfirm: async (masterPass) => {
+        const resp = await deleteCredential(creds.id, creds.url, masterPass);
+        if (resp === 1) {
+          setCredsArray((prev) => prev.filter((c) => c.id !== creds.id));
+        }
+        return resp;
+      }
+    });
+  };
+
+  /** -------- UI State helpers -------- */
+  const toggleEdit = (id, field) => {
+    setCredsArray((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, [field]: !item[field] } : item
+      )
+    );
+  };
+
+  const handleInputChange = (id, field, value) => {
+    setCredsArray((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  };
+
+  /** -------- Render -------- */
+  return (
+    <div id="floating-credentials">
+      <ul>
+        {credsArray ==null ? (<li className='nullCreds'>No Credentials Added yet</li>) : credsArray.map((creds) => (
+          <li key={creds.id} className="credential-item">
+            {/* URL */}
+            <div className="credential-site">
+              <a href={creds.url} target="_blank" rel="noreferrer">{creds.url}</a>
+            </div>
+
+            {/* Username */}
+            <div className="credential-label">Username</div>
+            <div className="credential-username-row">
+              {creds.isEditingUsername ? (
+                <input
+                  type="text"
+                  value={creds.web_username.length == 0 ? `Username Not Specified`:creds.web_username}
+                  onChange={(e) =>
+                    handleInputChange(creds.id, "web_username", e.target.value)
+                  }
+                />
+              ) : (
+                <input type="text" value={creds.web_username} readOnly />
+              )}
+
+              <div className="username-actions">
+                <button
+                  onClick={() => navigator.clipboard.writeText(creds.web_username)}
+                  title="Copy"
+                >
+                  <FaCopy />
+                </button>
+
+                {creds.isEditingUsername ? (
+                  <button onClick={() => openUpdateUsername(creds)} title="Save">
+                    <FaSave />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => toggleEdit(creds.id, "isEditingUsername")}
+                    title="Edit"
+                  >
+                    <FaEdit />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Password */}
+            <div className="credential-label">Password</div>
+            <div className="credential-password-row">
+              {creds.showPassword ? (
+                <>
+                  {creds.isEditingPassword ? (
+                    <input
+                      type={creds.visible ? "text" : "password"}
+                      value={creds.password}
+                      onChange={(e) =>
+                        handleInputChange(creds.id, "password", e.target.value)
+                      }
+                    />
+                  ) : (
+                    <input
+                      type={creds.visible ? "text" : "password"}
+                      value={creds.password}
+                      readOnly
+                    />
+                  )}
+
+                  <div className="password-actions">
+                    <button
+                      onClick={() =>
+                        setCredsArray((prev) =>
+                          prev.map((i) =>
+                            i.id === creds.id ? { ...i, visible: !i.visible } : i
+                          )
+                        )
+                      }
+                      title={creds.visible ? "Hide" : "Show"}
+                    >
+                      {creds.visible ? <FaEyeSlash /> : <FaEye />}
+                    </button>
+
+                    <button
+                      onClick={() => navigator.clipboard.writeText(creds.password)}
+                      title="Copy"
+                    >
+                      <FaCopy />
+                    </button>
+
+                    {creds.isEditingPassword ? (
+                      <button onClick={() => openUpdatePassword(creds)} title="Save">
+                        <FaSave />
+                      </button>
+                    ) : (
+                      <button onClick={() => toggleEdit(creds.id, "isEditingPassword")} title="Edit">
+                        <FaEdit />
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() =>
+                        setCredsArray((prev) =>
+                          prev.map((i) =>
+                            i.id === creds.id ? { ...i, showPassword: false, password: "" } : i
+                          )
+                        )
+                      }
+                      title="Close"
+                    >
+                      ❌
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <button onClick={() => openShowPassword(creds)}>Show Password</button>
+              )}
+            </div>
+
+            {/* Delete */}
+            <div className="delete-row">
+              <button className="delete-btn" onClick={() => openDeleteCredential(creds)}>
+                <FaTrash /> Delete
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <MasterPasswordModal
+        isOpen={!!modalAction}
+        onClose={() => setModalAction(null)}
+        onConfirm={modalAction?.onConfirm}
+        title={
+          modalAction?.type === "delete" ? "Confirm Delete" :
+          modalAction?.type === "update-username" ? "Confirm Username Update" :
+          modalAction?.type === "update-password" ? "Confirm Password Update" :
+          "Confirm Show Password"
+        }
+        actionLabel={
+          modalAction?.type === "delete" ? "Delete" :
+          modalAction?.type === "update-username" ? "Save Username" :
+          modalAction?.type === "update-password" ? "Save Password" :
+          "Show"
+        }
+        successMessage={
+          modalAction?.type === "delete" ? "Credential Deleted" :
+          modalAction?.type === "update-username" ? "Username Updated" :
+          modalAction?.type === "update-password" ? "Password Updated" :
+          "Password Revealed"
+        }
+        actionType={modalAction?.type} 
+      />
+    </div>
+  );
+}
+
+export default CredentialPanel;

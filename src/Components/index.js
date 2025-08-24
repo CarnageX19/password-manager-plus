@@ -5,6 +5,8 @@ import Delete from "./Delete";
 import Protected from "./Protected";
 import AddCredentials from "./AddCredentials";
 import SetMasterPassword from "./SetMasterPassword";
+import CredentialPanel from "./CredentialPanel";
+import DeleteBox from "./DeleteBox";
 
 export {
     PasswordBar,
@@ -13,5 +15,7 @@ export {
     Delete,
     Protected,
     AddCredentials,
-    SetMasterPassword
+    SetMasterPassword,
+    CredentialPanel,
+    DeleteBox
 }
