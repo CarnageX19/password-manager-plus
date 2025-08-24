@@ -8,7 +8,7 @@ import updatePassword from "../services/updatePassword";
 import { FaEye, FaEyeSlash, FaCopy, FaEdit, FaSave, FaTrash } from "react-icons/fa";
 import '../Styles/CredentialPanel.css';
 
-function CredentialPanel() {
+function CredentialPanel({ refreshToggle}) {
   const [credsArray, setCredsArray] = useState([]);
   const [modalAction, setModalAction] = useState(null);
 
@@ -18,7 +18,7 @@ function CredentialPanel() {
       setCredsArray(res);
     };
     fetchCreds();
-  }, []);
+  }, [refreshToggle]);
 
   /** -------- Modal Actions -------- */
   const openShowPassword = (creds) => {

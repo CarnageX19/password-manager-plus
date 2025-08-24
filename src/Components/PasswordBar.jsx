@@ -30,6 +30,7 @@ function PasswordBar()
     const [range,setRange] = useState(11);
     const [isMasterPasswordSet, setIsMasterPasswordSet] = useState(false);
     const [masterPasswordError,setMasterPasswordError] = useState(null);
+    const [refreshToggle, setRefreshToggle] = useState(false);
     const passwordRef = useRef(null);
     const navigate = useNavigate();
     const username = useSelector((state) => state.userLoggedIn.userLoggedIn);
@@ -117,7 +118,11 @@ function PasswordBar()
 
     {/* Password Generator Section */}
     <div id="password-container">
-      {username && isMasterPasswordSet && <AddCredentials password={password} />}
+      {username && isMasterPasswordSet && 
+      <AddCredentials 
+        password={password} 
+        onAdded={() => setRefreshToggle(prev => !prev)} 
+      />}
       {!isMasterPasswordSet && masterPasswordError}
       {!isMasterPasswordSet && username && (
         <SetMasterPassword onMasterPasswordSet={setMasterPasswordTrue} />
@@ -166,7 +171,7 @@ function PasswordBar()
     {/* Floating Credential Panel */}
     {username && isMasterPasswordSet && (
       <div id="floating-credentials">
-        <CredentialPanel />
+        <CredentialPanel  refreshToggle={refreshToggle}/>
       </div>
     )}
   </div>

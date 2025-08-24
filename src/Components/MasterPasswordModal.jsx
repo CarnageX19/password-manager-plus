@@ -29,7 +29,6 @@ function MasterPasswordModal({
 
     try {
       const result = await onConfirm(masterPass);
-
       if (result === 1 || result?.password) {
         setSuccess(true);
       } else if (result === -1) {
@@ -42,7 +41,13 @@ function MasterPasswordModal({
             ? "Invalid username"
             : "Server rejected request"
         );
-      } else {
+      }
+      else if(result == 3)
+      {
+        setErrorMsg('Record Already exists');
+      }
+      else 
+      {
         setErrorMsg("Internal server error");
       }
     } catch (err) {
