@@ -8,17 +8,33 @@ import updatePassword from "../services/updatePassword";
 import { FaEye, FaEyeSlash, FaCopy, FaEdit, FaSave, FaTrash } from "react-icons/fa";
 import '../Styles/CredentialPanel.css';
 
-function CredentialPanel({ refreshToggle}) {
+function CredentialPanel({ refreshToggle }) {
   const [credsArray, setCredsArray] = useState([]);
+  const [filteredCreds, setFilteredCreds] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [modalAction, setModalAction] = useState(null);
 
   useEffect(() => {
     const fetchCreds = async () => {
       const res = await fetchCredentials();
       setCredsArray(res);
+      setFilteredCreds(res); // initially show all
     };
     fetchCreds();
   }, [refreshToggle]);
+
+  // 🔍 Filter dynamically whenever searchTerm changes
+  useEffect(() => {
+    if (!searchTerm.trim()) {//if search term is empty show all creds
+      setFilteredCreds(credsArray);
+    } else {
+      const term = searchTerm.toLowerCase();
+      const filtered = credsArray.filter((c) =>
+        c.url.toLowerCase().includes(term)
+      );
+      setFilteredCreds(filtered);
+    }
+  }, [searchTerm, credsArray]);
 
   /** -------- Modal Actions -------- */
   const openShowPassword = (creds) => {
@@ -42,48 +58,48 @@ function CredentialPanel({ refreshToggle}) {
     });
   };
 
-const openUpdateUsername = (creds) => {
-  setModalAction({
-    type: "update-username",
-    creds,
-    onConfirm: async (masterPass) => {
-      const resp = await updateCredentials({ ...creds, master_pass: masterPass });
-      if (resp === 1) {
-        setCredsArray((prev) =>
-          prev.map((item) =>
-            item.id === creds.id ? { ...item, isEditingUsername: false } : item
-          )
-        );
+  const openUpdateUsername = (creds) => {
+    setModalAction({
+      type: "update-username",
+      creds,
+      onConfirm: async (masterPass) => {
+        const resp = await updateCredentials({ ...creds, master_pass: masterPass });
+        if (resp === 1) {
+          setCredsArray((prev) =>
+            prev.map((item) =>
+              item.id === creds.id ? { ...item, isEditingUsername: false } : item
+            )
+          );
+        }
+        return resp;
       }
-      return resp;
-    }
-  });
-};
+    });
+  };
 
-const openUpdatePassword = (creds) => {
-  setModalAction({
-    type: "update-password",
-    creds,
-    onConfirm: async (masterPass) => {
-      const resp = await updatePassword(
-        creds.id,
-        creds.url,
-        creds.web_username,
-        creds.password, 
-        masterPass
-      );
-
-      if (resp === 1) {
-        setCredsArray((prev) =>
-          prev.map((item) =>
-            item.id === creds.id ? { ...item, isEditingPassword: false } : item
-          )
+  const openUpdatePassword = (creds) => {
+    setModalAction({
+      type: "update-password",
+      creds,
+      onConfirm: async (masterPass) => {
+        const resp = await updatePassword(
+          creds.id,
+          creds.url,
+          creds.web_username,
+          creds.password, 
+          masterPass
         );
+
+        if (resp === 1) {
+          setCredsArray((prev) =>
+            prev.map((item) =>
+              item.id === creds.id ? { ...item, isEditingPassword: false } : item
+            )
+          );
+        }
+        return resp; 
       }
-      return resp; 
-    }
-  });
-};
+    });
+  };
 
   const openDeleteCredential = (creds) => {
     setModalAction({
@@ -99,7 +115,6 @@ const openUpdatePassword = (creds) => {
     });
   };
 
-  /** -------- UI State helpers -------- */
   const toggleEdit = (id, field) => {
     setCredsArray((prev) =>
       prev.map((item) =>
@@ -119,131 +134,178 @@ const openUpdatePassword = (creds) => {
   /** -------- Render -------- */
   return (
     <div id="floating-credentials">
+      {/* 🔍 Search Bar */}
+      <div className="search-container">
+        <input
+          type="text"
+          placeholder="Search by website URL..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="search-input"
+        />
+      </div>
+
       <ul>
-        {credsArray ==null ? (<li className='nullCreds'>No Credentials Added yet</li>) : credsArray.map((creds) => (
-          <li key={creds.id} className="credential-item">
-            {/* URL */}
-            <div className="credential-site">
-              <a href={creds.url} target="_blank" rel="noreferrer">{creds.url}</a>
-            </div>
+        {filteredCreds == null || filteredCreds.length === 0 ? (
+          <li className="nullCreds">
+            {searchTerm ? "No matching websites found" : "No Credentials Added yet"}
+          </li>
+        ) : (
+          filteredCreds.map((creds) => (
+            <li key={creds.id} className="credential-item">
+              {/* --- SAME AS BEFORE --- */}
+              <div className="credential-site">
+                <a href={creds.url} target="_blank" rel="noreferrer">
+                  {creds.url}
+                </a>
+              </div>
 
-            {/* Username */}
-            <div className="credential-label">Username</div>
-            <div className="credential-username-row">
-              {creds.isEditingUsername ? (
-                <input
-                  type="text"
-                  value={creds.web_username.length == 0 ? `Username Not Specified`:creds.web_username}
-                  onChange={(e) =>
-                    handleInputChange(creds.id, "web_username", e.target.value)
-                  }
-                />
-              ) : (
-                <input type="text" value={creds.web_username} readOnly />
-              )}
-
-              <div className="username-actions">
-                <button
-                  onClick={() => navigator.clipboard.writeText(creds.web_username)}
-                  title="Copy"
-                >
-                  <FaCopy />
-                </button>
-
+              {/* Username */}
+              <div className="credential-label">Username</div>
+              <div className="credential-username-row">
                 {creds.isEditingUsername ? (
-                  <button onClick={() => openUpdateUsername(creds)} title="Save">
-                    <FaSave />
-                  </button>
+                  <input
+                    type="text"
+                    value={
+                      creds.web_username.length === 0
+                        ? `Username Not Specified`
+                        : creds.web_username
+                    }
+                    onChange={(e) =>
+                      handleInputChange(creds.id, "web_username", e.target.value)
+                    }
+                  />
                 ) : (
+                  <input type="text" value={creds.web_username} readOnly />
+                )}
+
+                <div className="username-actions">
                   <button
-                    onClick={() => toggleEdit(creds.id, "isEditingUsername")}
-                    title="Edit"
+                    onClick={() =>
+                      navigator.clipboard.writeText(creds.web_username)
+                    }
+                    title="Copy"
                   >
-                    <FaEdit />
+                    <FaCopy />
+                  </button>
+
+                  {creds.isEditingUsername ? (
+                    <button onClick={() => openUpdateUsername(creds)} title="Save">
+                      <FaSave />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => toggleEdit(creds.id, "isEditingUsername")}
+                      title="Edit"
+                    >
+                      <FaEdit />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Password */}
+              <div className="credential-label">Password</div>
+              <div className="credential-password-row">
+                {creds.showPassword ? (
+                  <>
+                    {creds.isEditingPassword ? (
+                      <input
+                        type={creds.visible ? "text" : "password"}
+                        value={creds.password}
+                        onChange={(e) =>
+                          handleInputChange(creds.id, "password", e.target.value)
+                        }
+                      />
+                    ) : (
+                      <input
+                        type={creds.visible ? "text" : "password"}
+                        value={creds.password}
+                        readOnly
+                      />
+                    )}
+
+                    <div className="password-actions">
+                      <button
+                        onClick={() =>
+                          setCredsArray((prev) =>
+                            prev.map((i) =>
+                              i.id === creds.id
+                                ? { ...i, visible: !i.visible }
+                                : i
+                            )
+                          )
+                        }
+                        title={creds.visible ? "Hide" : "Show"}
+                      >
+                        {creds.visible ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          navigator.clipboard.writeText(creds.password)
+                        }
+                        title="Copy"
+                      >
+                        <FaCopy />
+                      </button>
+
+                      {creds.isEditingPassword ? (
+                        <button
+                          onClick={() => openUpdatePassword(creds)}
+                          title="Save"
+                        >
+                          <FaSave />
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() =>
+                            toggleEdit(creds.id, "isEditingPassword")
+                          }
+                          title="Edit"
+                        >
+                          <FaEdit />
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() =>
+                          setCredsArray((prev) =>
+                            prev.map((i) =>
+                              i.id === creds.id
+                                ? {
+                                    ...i,
+                                    showPassword: false,
+                                    password: "",
+                                  }
+                                : i
+                            )
+                          )
+                        }
+                        title="Close"
+                      >
+                        ❌
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <button onClick={() => openShowPassword(creds)}>
+                    Show Password
                   </button>
                 )}
               </div>
-            </div>
 
-            {/* Password */}
-            <div className="credential-label">Password</div>
-            <div className="credential-password-row">
-              {creds.showPassword ? (
-                <>
-                  {creds.isEditingPassword ? (
-                    <input
-                      type={creds.visible ? "text" : "password"}
-                      value={creds.password}
-                      onChange={(e) =>
-                        handleInputChange(creds.id, "password", e.target.value)
-                      }
-                    />
-                  ) : (
-                    <input
-                      type={creds.visible ? "text" : "password"}
-                      value={creds.password}
-                      readOnly
-                    />
-                  )}
-
-                  <div className="password-actions">
-                    <button
-                      onClick={() =>
-                        setCredsArray((prev) =>
-                          prev.map((i) =>
-                            i.id === creds.id ? { ...i, visible: !i.visible } : i
-                          )
-                        )
-                      }
-                      title={creds.visible ? "Hide" : "Show"}
-                    >
-                      {creds.visible ? <FaEyeSlash /> : <FaEye />}
-                    </button>
-
-                    <button
-                      onClick={() => navigator.clipboard.writeText(creds.password)}
-                      title="Copy"
-                    >
-                      <FaCopy />
-                    </button>
-
-                    {creds.isEditingPassword ? (
-                      <button onClick={() => openUpdatePassword(creds)} title="Save">
-                        <FaSave />
-                      </button>
-                    ) : (
-                      <button onClick={() => toggleEdit(creds.id, "isEditingPassword")} title="Edit">
-                        <FaEdit />
-                      </button>
-                    )}
-
-                    <button
-                      onClick={() =>
-                        setCredsArray((prev) =>
-                          prev.map((i) =>
-                            i.id === creds.id ? { ...i, showPassword: false, password: "" } : i
-                          )
-                        )
-                      }
-                      title="Close"
-                    >
-                      ❌
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <button onClick={() => openShowPassword(creds)}>Show Password</button>
-              )}
-            </div>
-
-            {/* Delete */}
-            <div className="delete-row">
-              <button className="delete-btn" onClick={() => openDeleteCredential(creds)}>
-                <FaTrash /> Delete
-              </button>
-            </div>
-          </li>
-        ))}
+              <div className="delete-row">
+                <button
+                  className="delete-btn"
+                  onClick={() => openDeleteCredential(creds)}
+                >
+                  <FaTrash /> Delete
+                </button>
+              </div>
+            </li>
+          ))
+        )}
       </ul>
 
       <MasterPasswordModal
@@ -251,24 +313,33 @@ const openUpdatePassword = (creds) => {
         onClose={() => setModalAction(null)}
         onConfirm={modalAction?.onConfirm}
         title={
-          modalAction?.type === "delete" ? "Confirm Delete" :
-          modalAction?.type === "update-username" ? "Confirm Username Update" :
-          modalAction?.type === "update-password" ? "Confirm Password Update" :
-          "Confirm Show Password"
+          modalAction?.type === "delete"
+            ? "Confirm Delete"
+            : modalAction?.type === "update-username"
+            ? "Confirm Username Update"
+            : modalAction?.type === "update-password"
+            ? "Confirm Password Update"
+            : "Confirm Show Password"
         }
         actionLabel={
-          modalAction?.type === "delete" ? "Delete" :
-          modalAction?.type === "update-username" ? "Save Username" :
-          modalAction?.type === "update-password" ? "Save Password" :
-          "Show"
+          modalAction?.type === "delete"
+            ? "Delete"
+            : modalAction?.type === "update-username"
+            ? "Save Username"
+            : modalAction?.type === "update-password"
+            ? "Save Password"
+            : "Show"
         }
         successMessage={
-          modalAction?.type === "delete" ? "Credential Deleted" :
-          modalAction?.type === "update-username" ? "Username Updated" :
-          modalAction?.type === "update-password" ? "Password Updated" :
-          "Password Revealed"
+          modalAction?.type === "delete"
+            ? "Credential Deleted"
+            : modalAction?.type === "update-username"
+            ? "Username Updated"
+            : modalAction?.type === "update-password"
+            ? "Password Updated"
+            : "Password Revealed"
         }
-        actionType={modalAction?.type} 
+        actionType={modalAction?.type}
       />
     </div>
   );
