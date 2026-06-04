@@ -1,10 +1,10 @@
 import logoutUser from "./logout";
-import authCheck from "./authCheck"
+import checkTokenValidity from "./checkTokenValidity.js";
 
 const checkLoginStatus = async() => {
-    const [istokenValid, responseMsg, errorMsg, username,loading] = await authCheck()
+    const {token,username} = await checkTokenValidity()
 
-    if(istokenValid)
+    if(token)//if token is valid
     {
         return username;
     }

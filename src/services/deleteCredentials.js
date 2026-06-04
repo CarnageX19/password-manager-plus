@@ -1,15 +1,16 @@
-import authCheck from "./authCheck"
+import checkTokenValidity from "../services/checkTokenValidity.js"
 
 async function deleteCredential(id, url,master_pass)
 {
     const serverUrl = import.meta.env.VITE_BACKEND_URL;
-    const [,,,username] = await authCheck();
+    const {token} = await checkTokenValidity();
     const resp = await fetch(`${serverUrl}/deleteCredentials`,{
         method:'POST',
         headers:{
             'Content-Type':'application/json',
+            'Authorization':'Bearer '+ token,
         },
-        body:JSON.stringify({username:username,id:id,url:url,master_pass:master_pass})
+        body:JSON.stringify({id:id,url:url,master_pass:master_pass})
     })
 
     const data = await resp.json();

@@ -1,15 +1,15 @@
 const serverUrl = import.meta.env.VITE_BACKEND_URL;
-import authCheck from "../services/authCheck";
+import checkTokenValidity from "./checkTokenValidity";
 
 const checkMasterPassword = async()=>{
-    const [,,,username] = await authCheck();
+    const {token} = await checkTokenValidity();
     
     const resp = await fetch(`${serverUrl}/checkMasterPassword`,{
         method:'POST',
         headers:{
             'Content-Type':'application/json',
+            'Authorization':'Bearer '+token,
         },
-        body:JSON.stringify({username:username}),
     })
 
     const data = await resp.json();

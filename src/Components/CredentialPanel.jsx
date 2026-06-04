@@ -7,23 +7,38 @@ import MasterPasswordModal from "./MasterPasswordModal";
 import updatePassword from "../services/updatePassword"; 
 import { FaEye, FaEyeSlash, FaCopy, FaEdit, FaSave, FaTrash } from "react-icons/fa";
 import '../Styles/CredentialPanel.css';
+import { useDispatch } from "react-redux";
+import { logout } from "../redux-slices/userLoginSlice.js"
+import { useNavigate } from "react-router-dom";
 
 function CredentialPanel({ refreshToggle }) {
   const [credsArray, setCredsArray] = useState([]);
   const [filteredCreds, setFilteredCreds] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [modalAction, setModalAction] = useState(null);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchCreds = async () => {
-      const res = await fetchCredentials();
-      setCredsArray(res);
-      setFilteredCreds(res); // initially show all
+      try {
+        
+        const res = await fetchCredentials();
+        setCredsArray(res);
+        setFilteredCreds(res); // initially show all
+
+      } catch (error) {
+        if(error.message == 'AUTH_EXPIRED' || error.message == 'AUTH_INVALID')
+        {
+            dispatch(logout());
+            navigate('/login');
+        }
+      }
     };
     fetchCreds();
   }, [refreshToggle]);
 
-  // 🔍 Filter dynamically whenever searchTerm changes
+  // Filter dynamically whenever searchTerm changes
   useEffect(() => {
     if (!searchTerm.trim()) {//if search term is empty show all creds
       setFilteredCreds(credsArray);
@@ -42,18 +57,26 @@ function CredentialPanel({ refreshToggle }) {
       type: "show",
       creds,
       onConfirm: async (masterPass) => {
-        const resp = await getPassword(creds.id, masterPass);
-        if (resp) {
-          setCredsArray((prev) =>
-            prev.map((item) =>
-              item.id === creds.id
-                ? { ...item, password: resp, showPassword: true, visible: false }
-                : item
-            )
-          );
-          return { password: resp };
+        try {
+              const resp = await getPassword(creds.id, masterPass);
+              if (resp) {
+                setCredsArray((prev) =>
+                  prev.map((item) =>
+                    item.id === creds.id
+                      ? { ...item, password: resp, showPassword: true, visible: false }
+                      : item
+                  )
+                );
+                return { password: resp };
+              }
+              return -1;
+        } catch (error) {
+            if(error.message == 'TOKEN_EXPIRED' || error.message == 'TOKEN_INVALID')
+            {
+              dispatch(logout());
+              navigate('/login')
+            }
         }
-        return -1;
       }
     });
   };
@@ -63,15 +86,23 @@ function CredentialPanel({ refreshToggle }) {
       type: "update-username",
       creds,
       onConfirm: async (masterPass) => {
-        const resp = await updateCredentials({ ...creds, master_pass: masterPass });
-        if (resp === 1) {
-          setCredsArray((prev) =>
-            prev.map((item) =>
-              item.id === creds.id ? { ...item, isEditingUsername: false } : item
-            )
-          );
+        try {
+            const resp = await updateCredentials({ ...creds, master_pass: masterPass });
+            if (resp === 1) {
+              setCredsArray((prev) =>
+                prev.map((item) =>
+                  item.id === creds.id ? { ...item, isEditingUsername: false } : item
+                )
+              );
+            }
+            return resp;
+        } catch (error) {
+            if(error.message == 'AUTH_EXPIRED' || error.message == 'AUTH_INVALID')
+            {
+                dispatch(logout());
+                navigate('/login');
+            }
         }
-        return resp;
       }
     });
   };
@@ -81,22 +112,30 @@ function CredentialPanel({ refreshToggle }) {
       type: "update-password",
       creds,
       onConfirm: async (masterPass) => {
-        const resp = await updatePassword(
-          creds.id,
-          creds.url,
-          creds.web_username,
-          creds.password, 
-          masterPass
-        );
+          try {
+                const resp = await updatePassword(
+                creds.id,
+                creds.url,
+                creds.web_username,
+                creds.password, 
+                masterPass
+              );
 
-        if (resp === 1) {
-          setCredsArray((prev) =>
-            prev.map((item) =>
-              item.id === creds.id ? { ...item, isEditingPassword: false } : item
-            )
-          );
-        }
-        return resp; 
+              if (resp === 1) {
+                setCredsArray((prev) =>
+                  prev.map((item) =>
+                    item.id === creds.id ? { ...item, isEditingPassword: false } : item
+                  )
+                );
+              }
+              return resp; 
+          } catch (error) {
+            if(error.message == 'AUTH_EXPIRED' || error.message == 'AUTH_INVALID')
+            {
+                dispatch(logout());
+                navigate('/login');
+            }
+          }
       }
     });
   };
@@ -106,11 +145,21 @@ function CredentialPanel({ refreshToggle }) {
       type: "delete",
       creds,
       onConfirm: async (masterPass) => {
-        const resp = await deleteCredential(creds.id, creds.url, masterPass);
-        if (resp === 1) {
-          setCredsArray((prev) => prev.filter((c) => c.id !== creds.id));
+        try {
+
+          const resp = await deleteCredential(creds.id, creds.url, masterPass);
+          if (resp === 1) {
+            setCredsArray((prev) => prev.filter((c) => c.id !== creds.id));
+          }
+
+          return resp;
+        } catch (error) {
+            if(error == 'AUTH_INVALID' || error=='AUTH_EXPIRED')
+            {
+              navigate('/login');
+              dispatch(logout());
+            }
         }
-        return resp;
       }
     });
   };

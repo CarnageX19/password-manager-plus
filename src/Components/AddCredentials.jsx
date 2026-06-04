@@ -2,12 +2,17 @@ import { useRef, useState } from "react";
 import addCredentials from "../services/addCredentials";
 import MasterPasswordModal from "./MasterPasswordModal";
 import '../Styles/AddCredentials.css';
+import {logout} from "../redux-slices/userLoginSlice.js"
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 function AddCredentials({ password, onAdded }) {
     const url = useRef();
     const web_username = useRef();
     const [modalOpen, setModalOpen] = useState(false);
     const [message,setMessage] = useState("Credentials added successfully!");
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     const handleAddClick = () => {
         setModalOpen(true); 
@@ -19,18 +24,27 @@ function AddCredentials({ password, onAdded }) {
             setMessage('Website url and Username both cannot be empty at the same time.')
             return 1;
         }
-        const resp = await addCredentials(
-            url.current.value,
-            web_username.current.value,
-            password,
-            masterPass
-        );
+        try {
+            const resp = await addCredentials(
+                url.current.value,
+                web_username.current.value,
+                password,
+                masterPass
+            );
 
-        if (resp === 1) {
+            if (resp === 1) {
             // success
-            onAdded(); // notify parent (PasswordBar → CredentialPanel) to refresh
+                onAdded(); // notify parent (PasswordBar → CredentialPanel) to refresh
+            }
+            return resp;
+            
+        } catch (error) {
+            if(error.message == 'AUTH_EXPIRED' || error.message == 'AUTH_INVALID')
+            {
+                dispatch(logout());
+                navigate('/login');
+            }
         }
-        return resp;
     };
 
     return (

@@ -1,15 +1,16 @@
 const serverUrl = import.meta.env.VITE_BACKEND_URL;
-import authCheck from "./authCheck";
+import checkTokenValidity from "./checkTokenValidity.js";
 
 async function setMasterPin(pin)
 {
-    const [,,,username] = await authCheck();
+    const {token} = await checkTokenValidity()
     const resp = await fetch(`${serverUrl}/setMasterPin`,{
         method:'POST',
         headers:{
             'Content-Type':'application/json',
+            'Authorization':'Bearer '+token,
         },
-        body:JSON.stringify({username:username,pin:pin})
+        body:JSON.stringify({pin:pin})
     });
 
     const data = await resp.json();

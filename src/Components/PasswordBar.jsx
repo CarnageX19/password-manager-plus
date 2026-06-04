@@ -82,9 +82,19 @@ function PasswordBar()
 
     useEffect(() => {
         const checkMasterPasswordStatus = async () => {
-            const [status, errorMsg] = await checkMasterPassword();
-            setIsMasterPasswordSet(status);
-            setMasterPasswordError(errorMsg);
+          try{  
+              const [status, errorMsg] = await checkMasterPassword();
+              setIsMasterPasswordSet(status);
+              setMasterPasswordError(errorMsg);
+          }
+          catch(error)
+          {
+            if(error.message == 'AUTH_EXPIRED' || error.message == 'AUTH_INVALID')
+            {
+                dispatch(logout());
+                navigate('/login');
+            }
+          }
         };
 
         if (username) {
