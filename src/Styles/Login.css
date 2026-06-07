@@ -80,3 +80,79 @@
   font-size: 0.9rem;
   text-align: center;
 }
+/* message */
+.error-msg {
+  color: red;
+  text-align: center;
+}
+
+/* recovery section */
+.recovery-box {
+  margin-top: 8px;
+
+  padding: 16px;
+
+  border-radius: 10px;
+
+  background: #f0f7ff;
+
+  border: 1px solid #b7d5ff;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+.recovery-box h3 {
+  margin: 0;
+
+  color: rgb(20, 100, 240);
+
+  text-align: center;
+}
+
+.recovery-warning {
+  color: #444 !important;
+
+  text-align: center;
+
+  font-size: 0.9rem;
+}
+
+.recovery-key {
+  background: white;
+
+  border: 1px dashed rgb(20, 100, 240);
+
+  padding: 12px;
+
+  border-radius: 8px;
+
+  font-family: monospace;
+
+  word-break: break-all;
+
+  text-align: center;
+
+  color: black;
+}
+
+.copy-btn {
+  background: rgb(20, 100, 240);
+
+  color: white;
+
+  border: none;
+
+  padding: 10px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: rgb(15, 80, 200);
+}

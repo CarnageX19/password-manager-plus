@@ -15,29 +15,46 @@ async function signupUser(username,password)
         })
 
         const data = await response.json();
-        console.log(`Response from Server: ${data.message}`)
+        return data
     } catch (error) {
-        console.log(`Failed to get server response`);
+        throw new Error('Signing Error')
     }
 }
 
 function Signup()
 {
     const [message,setMessage] = useState("");
-    const [username,setUsername] = useState("")
-    const [password,setPassword] = useState("")
+    const [username,setUsername] = useState("");
+    const [password,setPassword] = useState("");
+    const [recovery,setRecovery] = useState("");
+    const [copied, setCopied] = useState(false);
     const navigate = useNavigate();
     const handleSignup= async ()=>{
-        
+        setRecovery('');
         try{
-            await signupUser(username,password);
-            navigate('/');
+            const result = await signupUser(username,password);
+            if(result.responseCode=='1')
+                setRecovery(result.recoveryKey);
+            setMessage(result.message)
         }
         catch(error)
         {
-            setMessage("Failed to signup")
+            setMessage('Internal Server Error')
         }
     }
+
+    const copyRecovery = async () => {
+        try {
+            await navigator.clipboard.writeText(recovery);
+            setCopied(true);
+            setTimeout(() => {
+                setCopied(false);
+            }, 2000);//this changes the copied tick button to copy again in 2s
+        }
+        catch {
+            setMessage("Failed to copy key");
+        }
+    };
     
     return (
     <div className="auth-page">
@@ -47,9 +64,29 @@ function Signup()
         <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
         <button className="icon-btn" onClick={handleSignup}>Signup</button>
         <button className="secondary-btn" onClick={() => navigate("/login")}>
-            Already have an account? Login Here
+            {recovery==''?"Already have an account? Login Here"
+            :"Go Back to login"}
         </button>
         <p>{message}</p>
+
+        {recovery!='' &&(<div className="recovery-box">
+
+            <h3>Recovery Key</h3>
+
+            <p className="recovery-warning">
+                Save this key somewhere safe. You will not be able to recover your account without it.
+            </p>
+
+            <div className="recovery-key">
+                {recovery}
+            </div>
+
+            <button className="copy-btn" onClick={copyRecovery}>
+                {copied ? "Copied ✓" : "Copy Key"}
+            </button>
+
+        </div>)}
+
         </div>
     </div>
     );

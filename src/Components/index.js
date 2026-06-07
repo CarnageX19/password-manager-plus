@@ -4,6 +4,7 @@ import Signup from "./Signup";
 import AddCredentials from "./AddCredentials";
 import SetMasterPassword from "./SetMasterPassword";
 import CredentialPanel from "./CredentialPanel";
+import Recovery from "./Recovery"
 
 export {
     PasswordBar,
@@ -12,4 +13,5 @@ export {
     AddCredentials,
     SetMasterPassword,
     CredentialPanel,
+    Recovery
 }

@@ -36,6 +36,7 @@ function Login()
             New? Signup Here
         </button>
         <p>{message}</p>
+        <p style={{color:'blue', cursor:'pointer'}} onClick = {()=>navigate('/recover')}>Forgot Password?</p>
         </div>
     </div>
     );
