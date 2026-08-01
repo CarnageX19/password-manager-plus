@@ -22,7 +22,7 @@ function MasterPasswordModal({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen) return null;//closes modal if isOpen is set to false
 
   const handleConfirm = async () => {
     if (!masterPass.trim()) return;
@@ -34,13 +34,7 @@ function MasterPasswordModal({
       } else if (result === -1) {
         setErrorMsg("Incorrect master password");
       } else if (result === 2) {
-        setErrorMsg(
-          actionType === "update-password"
-            ? "Invalid new password"
-            : actionType === "update-username"
-            ? "Invalid username"
-            : "Server rejected request"
-        );
+        setErrorMsg("Server rejected request due to invalid url length or format or invalid username");
       }
       else if(result == 3)
       {

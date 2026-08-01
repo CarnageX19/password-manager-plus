@@ -34,7 +34,7 @@ const checkTokenValidity = async ()=>{
             else//new access token generated
             {
                 localStorage.setItem('pmjwt',newTokenResponse.token)
-                return await checkTokenValidity();
+                return await checkTokenValidity();//new token set rerun checkTokenValidity()
             }
 
         }
