@@ -11,12 +11,14 @@ function MasterKeyTimer()
     const [remaining, setRemaining] = useState(getVaultRemainingTime());
 
     useEffect(() => {
+        //updateTimer will be passed to subscribeVaultTimer, and will be called by the vaultManager, everytime timer resets or expires
         const updateTimer = () => {
             setRemaining(getVaultRemainingTime());
         };
 
         updateTimer();
 
+        //pass updateTimer to vaultTimer, vaultTimer passes listener deletion (unsubscribe)
         const unsubscribe = subscribeVaultTimer(updateTimer);
 
         const intervalId = setInterval(updateTimer, 1000);

@@ -59,12 +59,12 @@ export function getVaultRemainingTime()
     return Math.max(0, expiresAt - Date.now());
 }
 
-//the notify listener function is basically whatever function the listener passes to the vaultManager
+//the notify listener function is basically calls whatever function the listener passes to the vaultManager
 function notifyListeners()
 {
     //loop to all listeners if any
     listeners.forEach(listener => listener());
-    //calls the function sent by the listener
+    //calls the function sent by the listener like updateTimer()
 }
 
 export function subscribeVaultTimer(listener)

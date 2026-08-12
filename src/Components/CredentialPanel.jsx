@@ -7,7 +7,7 @@ import MasterPasswordModal from "./MasterPasswordModal";
 import updatePassword from "../services/updatePassword"; 
 import { FaEye, FaEyeSlash, FaCopy, FaEdit, FaSave, FaTrash } from "react-icons/fa";
 import '../Styles/CredentialPanel.css';
-import { useDispatch } from "react-redux";
+import { useDispatch,useSelector } from "react-redux";
 import { logout } from "../redux-slices/userLoginSlice.js"
 import { useNavigate } from "react-router-dom";
 
@@ -20,6 +20,7 @@ function CredentialPanel({ refreshToggle }) {
   const [filteredCreds, setFilteredCreds] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [modalAction, setModalAction] = useState(null);
+  const masterKey = useSelector((state)=>state.userLoggedIn.masterKey)
   //setModalAction is an object which dictates modal what show in its title
   //and confirm text
   const dispatch = useDispatch();
@@ -62,26 +63,29 @@ function CredentialPanel({ refreshToggle }) {
     setModalAction({
       type: "show",
       creds,
-      onConfirm: async (masterPass) => {
+      onConfirm: async (masterPass,key) => {
         try {
-              const resp = await getPassword(creds.id, masterPass);
-              if (resp) {
+              const {responseCode,password,masterKey,message} = await getPassword(creds.id, masterPass,key,dispatch);
+
+              if (responseCode) {
                 setCredsArray((prev) =>
                   prev.map((item) =>
                     item.id === creds.id
-                      ? { ...item, password: resp, showPassword: true, visible: false }
+                      ? { ...item, password: password, showPassword: true, visible: false }
                       : item
                   )
                 );
-                return { password: resp };
               }
-              return -1;
+              return {responseCode,message};
         } catch (error) {
+            console.error("openShowPassword ERROR:", error);
+
             if(error.message == 'TOKEN_EXPIRED' || error.message == 'TOKEN_INVALID')
             {
               dispatch(logout());
               navigate('/login')
             }
+            return {responseCode: 0,message: error.message || "Something went wrong"};
         }
       }
     });

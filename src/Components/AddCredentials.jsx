@@ -3,7 +3,7 @@ import addCredentials from "../services/addCredentials";
 import MasterPasswordModal from "./MasterPasswordModal";
 import '../Styles/AddCredentials.css';
 import {logout} from "../redux-slices/userLoginSlice.js"
-import { useDispatch,useSelector } from "react-redux";
+import { useDispatch} from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 function AddCredentials({ password, onAdded }) {
@@ -13,10 +13,8 @@ function AddCredentials({ password, onAdded }) {
     const [message,setMessage] = useState("Credentials added successfully!");
     const [errorMsg,setErrorMsg] = useState("");
     const [disableClick,setDisableClick] = useState(false);
-    const [hideInputBar,setHideInputBar] = useState(false);//whether or not to show input bar of master password modal
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const masterKey = useSelector((state)=>state.userLoggedIn.masterKey)
 
     const verifyUrl = (url) => {
         //url should start with https or http
@@ -30,27 +28,12 @@ function AddCredentials({ password, onAdded }) {
     };
     const handleAddClick = async() => {
         setErrorMsg("");
-        if(url.length == 0 && web_username.current.value.length == 0)
+        if(!verifyUrl(url))
         {
-            setErrorMsg('Website url and Username both cannot be empty at the same time.')
+            setErrorMsg('Website url and Username both cannot be empty at the same time and must start with either http:// or https://')
             return 1;
         }
-        if(masterKey)
-        {
-            const {responseCode} = await addConfirm(null,masterKey)//masterKey is present no need to send master pin
-
-            if(responseCode==1)
-            {
-                console.log("SETTING SUCCESS MODAL");
-                setHideInputBar(true);//operation success, show successfull operation in modal instead of master pin inputbar
-                setModalOpen(true);
-            }
-        }
-        else
-        {
-            setModalOpen(true);
-            setHideInpBar(false);
-        }
+        setModalOpen(true);
     };
 
     const handleUrlChange = (e)=>{
@@ -126,7 +109,6 @@ function AddCredentials({ password, onAdded }) {
                     title="Confirm Add Credentials"
                     actionLabel="Add"
                     successMessage={message}
-                    hideInputBar={hideInputBar}
                     actionType="add"
                 />
             </div>
