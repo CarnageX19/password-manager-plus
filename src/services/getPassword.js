@@ -1,5 +1,5 @@
 import checkTokenValidity from "./checkTokenValidity.js";
-async function getPassword(id,master_pass)
+async function getPassword(id,master_pass,key)
 {
     const serverUrl = import.meta.env.VITE_BACKEND_URL;
     const {token} = await checkTokenValidity();
@@ -9,7 +9,7 @@ async function getPassword(id,master_pass)
             'Content-Type':'application/json',
             'Authorization':'Bearer '+token,
         },
-        body:JSON.stringify({id:id,master_pass:master_pass})
+        body:JSON.stringify({id:id,master_pass:master_pass,key})
     })
 
     const data = await resp.json();

@@ -12,10 +12,16 @@ import { logout } from "../redux-slices/userLoginSlice.js"
 import { useNavigate } from "react-router-dom";
 
 function CredentialPanel({ refreshToggle }) {
+  //whenever new Credential is added from AddCredential component
+  //onAdded is called which changes value of refreshToggle
+  //whenever refreshToggle is changed, useEffect prompts the
+  //entire credential panel to refresh and repopulate with the updated credential list
   const [credsArray, setCredsArray] = useState([]);
   const [filteredCreds, setFilteredCreds] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [modalAction, setModalAction] = useState(null);
+  //setModalAction is an object which dictates modal what show in its title
+  //and confirm text
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -202,7 +208,6 @@ function CredentialPanel({ refreshToggle }) {
         ) : (
           filteredCreds.map((creds) => (
             <li key={creds.id} className="credential-item">
-              {/* --- SAME AS BEFORE --- */}
               <div className="credential-site">
                 <a href={creds.url} target="_blank" rel="noreferrer">
                   {creds.url}
@@ -359,6 +364,8 @@ function CredentialPanel({ refreshToggle }) {
 
       <MasterPasswordModal
         isOpen={!!modalAction}
+        //double exclamation will convert modalAction == null to false, or true if not null
+        //so if modalAction == null make isOpen false or dont open modal
         onClose={() => setModalAction(null)}
         onConfirm={modalAction?.onConfirm}
         title={

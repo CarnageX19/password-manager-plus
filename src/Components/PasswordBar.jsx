@@ -9,6 +9,7 @@ import checkMasterPassword from "../services/checkMasterPassword";
 import AddCredentials from "./AddCredentials";
 import SetMasterPassword from "./SetMasterPassword";
 import CredentialPanel from "./CredentialPanel";
+import MasterKeyTimer from "./MasterKeyTimer";
 import { FaCopy, FaRedo, FaSignOutAlt, FaSignInAlt, FaUser } from "react-icons/fa";
 
 function PasswordBar()
@@ -30,6 +31,9 @@ function PasswordBar()
     const [range,setRange] = useState(11);
     const [isMasterPasswordSet, setIsMasterPasswordSet] = useState(false);
     const [masterPasswordError,setMasterPasswordError] = useState(null);
+    //refresh toggle is changed whenever new credential is added, 
+    //and when changed prompts credential panel refresh 
+    //(fetches all credentials again)
     const [refreshToggle, setRefreshToggle] = useState(false);
     const passwordRef = useRef(null);
     const navigate = useNavigate();
@@ -114,6 +118,9 @@ function PasswordBar()
             <span style={{ marginRight: "8px", display: "flex", alignItems: "center" }}>
               <FaUser style={{ marginRight: "5px" }} /> {username}
             </span>
+
+            <MasterKeyTimer/>
+
             <button onClick={handleLogout} className="icon-btn" title="Logout">
               <FaSignOutAlt /> Logout
             </button>
@@ -125,7 +132,6 @@ function PasswordBar()
         )}
       </div>
     </div>
-
     {/* Password Generator Section */}
     <div id="password-container">
       {username && isMasterPasswordSet && 

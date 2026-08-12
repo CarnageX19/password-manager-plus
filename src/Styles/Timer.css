@@ -1,0 +1,65 @@
+.vault-timer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 8px 14px;
+
+    background-color: white;
+
+    border-radius: 7px;
+
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+
+    box-sizing: border-box;
+
+    white-space: nowrap;
+}
+
+/* Locked state */
+
+.vault-timer.locked {
+    color: #dc2626;
+
+    border: 1px solid #fca5a5;
+}
+
+/* Unlocked state */
+
+.vault-timer.unlocked {
+    color: #16a34a;
+
+    border: 1px solid #86efac;
+}
+
+/* Lock / unlock icon */
+
+.vault-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 15px;
+}
+
+/* Locked / Unlocked text */
+
+.vault-status {
+    font-size: 15px;
+}
+
+/* MM:SS */
+
+.vault-countdown {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+
+    min-width: 42px;
+
+    text-align: center;
+}

@@ -1,8 +1,10 @@
 import checkTokenValidity from "../services/checkTokenValidity.js"
+const serverUrl = import.meta.env.VITE_BACKEND_URL;
 
-async function deleteCredential(id, url,master_pass)
+async function deleteCredential(id, url,master_pass,key)
 {
-    const serverUrl = import.meta.env.VITE_BACKEND_URL;
+    const masterKey = key == null ? '' : key;
+
     const {token} = await checkTokenValidity();
     const resp = await fetch(`${serverUrl}/deleteCredentials`,{
         method:'POST',
@@ -10,11 +12,11 @@ async function deleteCredential(id, url,master_pass)
             'Content-Type':'application/json',
             'Authorization':'Bearer '+ token,
         },
-        body:JSON.stringify({id:id,url:url,master_pass:master_pass})
+        body:JSON.stringify({id:id,url:url,master_pass:master_pass,masterKey})
     })
 
     const data = await resp.json();
-    return data.responseCode;
+    return {responseCode:data.responseCode,masterKey:data.masterKey};
 }
 
 export default deleteCredential;
