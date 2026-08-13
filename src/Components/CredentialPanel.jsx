@@ -66,7 +66,6 @@ function CredentialPanel({ refreshToggle }) {
       onConfirm: async (masterPass,key) => {
         try {
               const {responseCode,password,masterKey,message} = await getPassword(creds.id, masterPass,key,dispatch);
-
               if (responseCode) {
                 setCredsArray((prev) =>
                   prev.map((item) =>
@@ -379,7 +378,7 @@ function CredentialPanel({ refreshToggle }) {
             ? "Confirm Username Update"
             : modalAction?.type === "update-password"
             ? "Confirm Password Update"
-            : "Confirm Show Password"
+            : "Show Password?"
         }
         actionLabel={
           modalAction?.type === "delete"

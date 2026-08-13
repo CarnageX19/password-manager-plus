@@ -26,16 +26,14 @@ function MasterPasswordModal({
     if (isOpen) {
       setMasterPass("");
       setErrorMsg("");
-
+      setShowSuccessWindow(false);
       if(masterKey)
       {
         setHideInputBar(true);
-        setShowSuccessWindow(true);
       }
       else
       {
         setHideInputBar(false);
-        setShowSuccessWindow(false);
       }
     }
   }, [isOpen]);
@@ -44,7 +42,8 @@ function MasterPasswordModal({
     return;
 
   const handleConfirm = async () => {
-    if (!masterPass.trim()) return;//if confirm clicked without entering anything
+    if (masterKey==null && !masterPass.trim()) 
+      return;//if confirm clicked without entering anything or no master
 
     try {
       const {responseCode,message} = await onConfirm(masterPass,masterKey);
@@ -52,6 +51,7 @@ function MasterPasswordModal({
       if (responseCode === 1)
       {
         setShowSuccessWindow(true);
+        setHideInputBar(true);
       }
       else 
         setErrorMsg(message);
@@ -65,34 +65,36 @@ function MasterPasswordModal({
   return (
     <div className="modal-backdrop">
       <div className="modal-box">
-        {!showSuccessWindow ? (
-          <>
-
-        {!hideInputBar && (
-          <>
-            <h3>{title}</h3>
-            <input
-                type="password"
-                placeholder="Enter master password"
-                value={masterPass}
-                onChange={(e) => setMasterPass(e.target.value)}
-            />
+        <>
+          <h3>{title}</h3>
+          {!hideInputBar && (
+              <>
+                <input
+                    type="password"
+                    placeholder="Enter master password"
+                    value={masterPass}
+                    onChange={(e) => setMasterPass(e.target.value)}
+                />
+              </>)
+          }  
+          {!showSuccessWindow && (
             <div className="modal-actions">
               <button className="cancel-btn" onClick={onClose}>Cancel</button>
               <button className="delete-btn" onClick={handleConfirm}>{actionLabel}</button>
-            </div>
-          </>
-        )}
-            {errorMsg && <p style={{ color: "red" }}>{errorMsg}</p>}
-          </>
-        ) : (
-          <>
-            <h3>{successMessage}</h3>
-            <div className="modal-actions">
-              <button className="cancel-btn" onClick={onClose}>Okay</button>
-            </div>
-          </>
-        )}
+            </div>)
+          } 
+          {errorMsg && <p style={{ color: "red" }}>{errorMsg}</p>}
+
+          {showSuccessWindow && 
+          (
+            <>
+              <h3>{successMessage}</h3>
+              <div className="modal-actions">
+                <button className="cancel-btn" onClick={onClose}>Okay</button>
+              </div>
+            </>
+          )}
+        </>
       </div>
     </div>
   );
