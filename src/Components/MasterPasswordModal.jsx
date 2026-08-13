@@ -45,9 +45,15 @@ function MasterPasswordModal({
     if (masterKey==null && !masterPass.trim()) 
       return;//if confirm clicked without entering anything or no master
 
-    try {
-      const {responseCode,message} = await onConfirm(masterPass,masterKey);
+    setErrorMsg('');
 
+    try {
+      const data = await onConfirm(masterPass,masterKey);
+
+      console.log(`MasterPasswordModal.jsx:${JSON.stringify(data)}`)
+
+      const {responseCode,message} = data
+      
       if (responseCode === 1)
       {
         setShowSuccessWindow(true);

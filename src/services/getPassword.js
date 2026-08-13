@@ -25,7 +25,7 @@ async function getPassword(id,masterPin,key,dispatch)
         //reset Timer upon recieving masterKey:
         //reference to redux dispatch is sent to resetVaultTimer, so that it knows what to call when timer expires aka dispatch(lockVault())
     }
-    return {responseCode,password,masterKey,message};
+    return {responseCode,password,message};
 }
 
 export default getPassword;

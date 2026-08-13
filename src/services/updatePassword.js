@@ -1,12 +1,13 @@
 import checkTokenValidity from "./checkTokenValidity.js";
+import { setMasterKey } from "../redux-slices/userLoginSlice";
+import { resetVaultTimer } from "../session-managers/vaultManager.js";
 
-async function updatePassword(id, url, web_username, password, master_password,key) {
-  if (!password?.trim()) return 2;
+async function updatePassword(id, url, web_username, password, master_password,key,dispatch) {
+  if (!password?.trim()) 
+    return {responseCode:2,masterKey:null,message:'Password Empty'};
 
   const serverUrl = import.meta.env.VITE_BACKEND_URL;
   const {token} = await checkTokenValidity();
-
-  const masterKey = key == null ? '' : key;
 
   const resp = await fetch(`${serverUrl}/updatePassword`, {
     method: "POST",
@@ -20,12 +21,22 @@ async function updatePassword(id, url, web_username, password, master_password,k
       web_username:web_username,
       password:password,
       master_pass: master_password,
-      masterKey:masterKey
+      masterKey:key
     }),
   });
 
-  const data = await resp.json();
-  return data.responseCode; // expect 1 on success
+    const {responseCode,masterKey,message} = await resp.json();
+
+    if(responseCode == 1)
+    {
+      if(masterKey!=null)
+          dispatch(setMasterKey(masterKey));
+        resetVaultTimer(dispatch);
+        //reset Timer upon recieving masterKey:
+        //reference to redux dispatch is sent to resetVaultTimer, so that it knows what to call when timer expires aka dispatch(lockVault())
+    }
+    return {responseCode,message};
+    // expect 1 on success
 }
 
 export default updatePassword;

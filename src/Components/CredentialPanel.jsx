@@ -65,7 +65,7 @@ function CredentialPanel({ refreshToggle }) {
       creds,
       onConfirm: async (masterPass,key) => {
         try {
-              const {responseCode,password,masterKey,message} = await getPassword(creds.id, masterPass,key,dispatch);
+              const {responseCode,password,message} = await getPassword(creds.id, masterPass,key,dispatch);
               if (responseCode) {
                 setCredsArray((prev) =>
                   prev.map((item) =>
@@ -94,23 +94,26 @@ function CredentialPanel({ refreshToggle }) {
     setModalAction({
       type: "update-username",
       creds,
-      onConfirm: async (masterPass) => {
+      onConfirm: async (masterPass,key) => {
         try {
-            const resp = await updateCredentials({ ...creds, master_pass: masterPass });
-            if (resp === 1) {
+            const {responseCode,message} = await updateCredentials(creds,masterPass,key,dispatch);
+            if (responseCode === 1) {
               setCredsArray((prev) =>
                 prev.map((item) =>
                   item.id === creds.id ? { ...item, isEditingUsername: false } : item
+                  //revert isEditingUsername to false  
                 )
               );
             }
-            return resp;
+            return {responseCode,message};
         } catch (error) {
-            if(error.message == 'AUTH_EXPIRED' || error.message == 'AUTH_INVALID')
+          console.error("openUpdateUsername ERROR:", error);
+          if(error.message == 'AUTH_EXPIRED' || error.message == 'AUTH_INVALID')
             {
                 dispatch(logout());
                 navigate('/login');
             }
+          return {responseCode: 0,message: error.message || "Something went wrong"};
         }
       }
     });
@@ -120,30 +123,33 @@ function CredentialPanel({ refreshToggle }) {
     setModalAction({
       type: "update-password",
       creds,
-      onConfirm: async (masterPass) => {
+      onConfirm: async (masterPass,key) => {
           try {
-                const resp = await updatePassword(
+                const {responseCode,message} = await updatePassword(
                 creds.id,
                 creds.url,
                 creds.web_username,
                 creds.password, 
-                masterPass
+                masterPass,
+                key,
+                dispatch
               );
-
-              if (resp === 1) {
+              if (responseCode === 1) {
                 setCredsArray((prev) =>
                   prev.map((item) =>
                     item.id === creds.id ? { ...item, isEditingPassword: false } : item
                   )
                 );
               }
-              return resp; 
+              return {responseCode,message}; 
           } catch (error) {
             if(error.message == 'AUTH_EXPIRED' || error.message == 'AUTH_INVALID')
             {
-                dispatch(logout());
-                navigate('/login');
+              console.error("openUpdateUsername ERROR:", error);  
+              dispatch(logout());
+              navigate('/login');
             }
+            return {responseCode: 0,message: error.message || "Something went wrong"};
           }
       }
     });
@@ -153,27 +159,36 @@ function CredentialPanel({ refreshToggle }) {
     setModalAction({
       type: "delete",
       creds,
-      onConfirm: async (masterPass) => {
+      onConfirm: async (masterPass,key) => {
         try {
 
-          const resp = await deleteCredential(creds.id, creds.url, masterPass);
-          if (resp === 1) {
+          const {responseCode,message} = await deleteCredential(creds.id, creds.url, masterPass,key, dispatch);
+          if (responseCode === 1) {
             setCredsArray((prev) => prev.filter((c) => c.id !== creds.id));
           }
 
-          return resp;
+          return {responseCode,message};
         } catch (error) {
-            if(error == 'AUTH_INVALID' || error=='AUTH_EXPIRED')
-            {
-              navigate('/login');
-              dispatch(logout());
-            }
+          console.error("openUpdateUsername ERROR:", error);   
+          if(error == 'AUTH_INVALID' || error=='AUTH_EXPIRED')
+          {
+            navigate('/login');
+            dispatch(logout());
+          }
+          return {responseCode: 0,message: error.message || "Something went wrong"};
         }
       }
     });
   };
 
   const toggleEdit = (id, field) => {
+    //toggle edit adds a new field like isEditingPassword or isEditingUsername
+    //with the matching id
+    //since these fields are not set initially they are undefined
+    //and since !undefined = true
+    //it sets them as true like [field] : !item[field]
+    //e.g. isEditingUsername : !item.isEditingUsername
+    //which is : isEditingUsername : !undefined (or true)
     setCredsArray((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, [field]: !item[field] } : item
