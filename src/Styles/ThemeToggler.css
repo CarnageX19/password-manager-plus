@@ -1,0 +1,267 @@
+#login-button #theme-toggle {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+
+    padding: 0;
+
+    border: 2px solid;
+    border-radius: 50% !important;
+
+    aspect-ratio: 1 / 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 19px;
+
+    cursor: pointer;
+
+    position: relative;
+    overflow: hidden;
+
+    outline: none;
+    box-sizing: border-box;
+
+    transition:
+        transform 0.18s ease,
+        box-shadow 0.45s ease,
+        background 0.5s ease,
+        border-color 0.5s ease;
+}
+
+/* Light mode */
+
+#login-button #theme-toggle {
+    border-color: #4a9bd1;
+
+    background:
+        radial-gradient(
+            circle at 50% 42%,
+            #ffffff 0%,
+            #f4fcff 18%,
+            #d9f3ff 36%,
+            #a7ddf8 55%,
+            #4faee5 76%,
+            #1476bd 91%,
+            #075394 100%
+        ) !important;
+
+    color: #ffffff !important;
+
+    box-shadow:
+        0 5px 12px rgba(0, 90, 180, 0.35),
+        0 0 10px rgba(100, 210, 255, 0.40),
+        inset 0 3px 3px rgba(255, 255, 255, 0.98),
+        inset 0 -5px 7px rgba(0, 70, 130, 0.40);
+}
+
+/* Dark mode */
+
+[data-theme="dark"] #login-button #theme-toggle {
+    border-color: #4d91c2;
+
+    background:
+        radial-gradient(
+            circle at 50% 42%,
+            #ffffff 0%,
+            #fcfeff 18%,
+            #f1faff 34%,
+            #dcefff 50%,
+            #b8e1f8 66%,
+            #78bfe9 80%,
+            #378fc9 92%,
+            #12659d 100%
+        ) !important;
+
+    color: #0875c9 !important;
+
+    box-shadow:
+        0 5px 13px rgba(0, 90, 170, 0.45),
+        0 0 13px rgba(80, 190, 255, 0.45),
+        inset 0 3px 4px rgba(255, 255, 255, 1),
+        inset 0 -5px 7px rgba(0, 55, 105, 0.45);
+    
+    transition:     
+        transform 0.18s ease,
+        box-shadow 0.45s ease,
+        background 0.5s ease,
+        border-color 0.5s ease;
+}
+
+/* Top gloss */
+
+#login-button #theme-toggle::before {
+    content: "";
+
+    position: absolute;
+
+    top: 5%;
+    left: 7%;
+
+    width: 86%;
+    height: 47%;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 1) 0%,
+            rgba(255, 255, 255, 0.82) 28%,
+            rgba(255, 255, 255, 0.32) 65%,
+            rgba(255, 255, 255, 0) 100%
+        );
+
+    filter: blur(0.5px);
+
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Lower reflection */
+
+#login-button #theme-toggle::after {
+    content: "";
+
+    position: absolute;
+
+    left: 12%;
+    bottom: 8%;
+
+    width: 76%;
+    height: 18%;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.28),
+            rgba(255, 255, 255, 0)
+        );
+
+    filter: blur(1px);
+
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Light mode icon */
+
+#login-button #theme-toggle svg {
+    color: #f2b705 !important;
+
+    filter:
+        drop-shadow(0 1px 1px rgba(120, 75, 0, 0.55))
+        drop-shadow(0 0 4px rgba(255, 190, 20, 0.65));
+    
+    transition:
+        color 0.4s ease,
+        filter 0.4s ease;
+}
+
+/* Dark mode icon */
+
+[data-theme="dark"] #login-button #theme-toggle svg {
+    color: #0875c9 !important;
+
+    filter:
+        drop-shadow(
+            0 1px 1px rgba(255, 255, 255, 0.75)
+        );
+    transition:
+        color 0.4s ease,
+        filter 0.4s ease;
+}
+
+/* Light mode hover */
+
+#login-button #theme-toggle:hover {
+    transform: translateY(-2px) scale(1.05);
+
+    background:
+        radial-gradient(
+            circle at 50% 42%,
+            #ffffff 0%,
+            #ffffff 18%,
+            #ecfaff 34%,
+            #c5edff 50%,
+            #82d2f7 67%,
+            #329bd7 82%,
+            #0d69a9 94%,
+            #06487c 100%
+        ) !important;
+
+    box-shadow:
+        0 7px 15px rgba(0, 90, 180, 0.42),
+        0 0 14px rgba(90, 205, 255, 0.50),
+        inset 0 3px 4px rgba(255, 255, 255, 1),
+        inset 0 -5px 7px rgba(0, 55, 105, 0.40);
+}
+
+/* Dark mode hover */
+
+[data-theme="dark"] #login-button #theme-toggle:hover {
+    transform: translateY(-2px) scale(1.05);
+
+    background:
+        radial-gradient(
+            circle at 50% 42%,
+            #ffffff 0%,
+            #ffffff 18%,
+            #f5fbff 34%,
+            #e5f4ff 50%,
+            #c5e8fb 66%,
+            #8bcaed 80%,
+            #459ed1 92%,
+            #176b9f 100%
+        ) !important;
+
+    box-shadow:
+        0 7px 16px rgba(0, 90, 175, 0.50),
+        0 0 15px rgba(90, 205, 255, 0.55),
+        inset 0 3px 4px rgba(255, 255, 255, 1),
+        inset 0 -5px 7px rgba(0, 55, 105, 0.42);
+}
+
+/* Dark mode hover icon */
+
+[data-theme="dark"] #login-button #theme-toggle:hover svg {
+    color: #056bb8 !important;
+
+    filter:
+        drop-shadow(
+            0 1px 1px rgba(255, 255, 255, 0.85)
+        );
+}
+
+/* Press */
+
+#login-button #theme-toggle:active {
+    transform: translateY(1px) scale(0.97);
+
+    box-shadow:
+        0 2px 5px rgba(0, 70, 150, 0.35),
+        inset 0 4px 6px rgba(0, 45, 95, 0.45),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.55);
+}
+
+/* Dark mode press */
+
+[data-theme="dark"] #login-button #theme-toggle:active {
+    transform: translateY(1px) scale(0.97);
+
+    box-shadow:
+        0 2px 5px rgba(0, 70, 150, 0.35),
+        inset 0 4px 6px rgba(0, 45, 95, 0.45),
+        inset 0 -2px 3px rgba(255, 255, 255, 0.65);
+}
+
+/* Dark mode pressed icon */
+
+[data-theme="dark"] #login-button #theme-toggle:active svg {
+    color: #075f9f !important;
+}

@@ -1,0 +1,75 @@
+/* =========================================================
+   NODE VAULT — LIGHT THEME
+   Frutiger Aero inspired
+   ========================================================= */
+
+:root {
+    /* Main page */
+    --background-color: #dff6ff;
+    --text-color: #123b52;
+
+    /* Panels */
+    --panel-color: #ffffff;
+    --panel-border: #a9def5;
+
+    /* Primary blue */
+    --primary-color: #129ee8;
+    --primary-hover: #087fca;
+
+    /* Inputs */
+    --input-background: #ffffff;
+    --input-border: #8ed4f2;
+    --input-text: #123b52;
+
+    /* Theme toggle */
+    --toggle-background-start: #ffffff;
+    --toggle-background-end: #b9ecff;
+    --toggle-icon-color: #008fd5;
+
+    /* Shadows */
+    --soft-shadow:
+        0 5px 15px rgba(0, 120, 180, 0.20);
+
+    --button-shadow:
+        0 4px 8px rgba(0, 120, 180, 0.25),
+        inset 0 2px 3px rgba(255, 255, 255, 0.9);
+}
+
+
+/* =========================================================
+   NODE VAULT — DARK THEME
+   Dark Frutiger Aero inspired
+   ========================================================= */
+
+[data-theme="dark"] {
+
+    /* Main page */
+    --background-color: #061525;
+    --text-color: #e5f8ff;
+
+    /* Panels */
+    --panel-color: #0b2238;
+    --panel-border: #176b9d;
+
+    /* Primary blue */
+    --primary-color: #18aaff;
+    --primary-hover: #35baff;
+
+    /* Inputs */
+    --input-background: #0d2942;
+    --input-border: #218ac2;
+    --input-text: #e5f8ff;
+
+    /* Theme toggle */
+    --toggle-background-start: #16496a;
+    --toggle-background-end: #08283f;
+    --toggle-icon-color: #ffd75a;
+
+    /* Shadows */
+    --soft-shadow:
+        0 5px 18px rgba(0, 0, 0, 0.45);
+
+    --button-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        inset 0 2px 3px rgba(100, 210, 255, 0.20);
+}

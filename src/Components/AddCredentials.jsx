@@ -5,6 +5,7 @@ import '../Styles/AddCredentials.css';
 import {logout} from "../redux-slices/userLoginSlice.js"
 import { useDispatch} from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { FaUser,FaPlus,FaGlobe } from "react-icons/fa";
 
 function AddCredentials({ password, onAdded }) {
     const [url,setUrl] = useState("https://");
@@ -31,24 +32,31 @@ function AddCredentials({ password, onAdded }) {
         if(!verifyUrl(url))
         {
             setErrorMsg('Website url and Username both cannot be empty at the same time and must start with either http:// or https://')
-            return 1;
+            return;
         }
         setModalOpen(true);
     };
 
-    const handleUrlChange = (e)=>{
+    const handleUrlChange = (e) => {
         const value = e.target.value;
 
-        if(!verifyUrl(value))
-        {
-            setErrorMsg("URL must begin with http:// or https:// and should not be empty");
-            setDisableClick(true)
+        setUrl(value);
+
+        if (value === "http://" || value === "https://") {
+            setErrorMsg("");
+            setDisableClick(true);
             return;
         }
-        setDisableClick(false)
+
+        if (!verifyUrl(value)) {
+            setErrorMsg("URL must begin with http:// or https://");
+            setDisableClick(true);
+            return;
+        }
+
         setErrorMsg("");
-        setUrl(value);
-    }
+        setDisableClick(false);
+    };
 
     //addConfirm makes the API call and is passed to onConfirm in MasterPasswordModal
     const addConfirm = async (masterPass,masterKey) => {
@@ -86,21 +94,29 @@ function AddCredentials({ password, onAdded }) {
     return (
         <>
             <div className="add-credentials-bar">
-                <input 
-                    type="text" 
-                    placeholder="Enter website URL" 
-                    className="cred-input"
-                    value={url}
-                    onChange={handleUrlChange}
-                />
-                <input 
-                    type="text" 
-                    placeholder="Enter username" 
-                    className="cred-input"
-                    ref={web_username}
-                />
+                <div className="input-with-icon">
+                    <FaGlobe className="input-icon" />
+                    <input
+                        className="cred-input"
+                        type="text"
+                        value={url}
+                        placeholder="Web Url"
+                        onChange={handleUrlChange}
+                    />
+                </div>
+                <div className="input-with-icon">
+                    <FaUser className="input-icon user-icon" />
+
+                    <input
+                        className="cred-input"
+                        type="text"
+                        ref={web_username}
+                        placeholder="Enter username"
+                    />
+                </div>
                 <button onClick={handleAddClick} disabled={disableClick} className="cred-btn">
                     Add Credentials
+                    <FaPlus />
                 </button>
                 <MasterPasswordModal
                     isOpen={modalOpen}

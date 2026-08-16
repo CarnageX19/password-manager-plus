@@ -10,7 +10,9 @@ import AddCredentials from "./AddCredentials";
 import SetMasterPassword from "./SetMasterPassword";
 import CredentialPanel from "./CredentialPanel";
 import MasterKeyTimer from "./MasterKeyTimer";
-import { FaCopy, FaRedo, FaSignOutAlt, FaSignInAlt, FaUser } from "react-icons/fa";
+import ThemeToggler from "./ThemeToggler";
+import Header from "./Header";
+import { FaCopy, FaRedo} from "react-icons/fa";
 
 function PasswordBar()
 {   
@@ -58,12 +60,6 @@ function PasswordBar()
         navigator.clipboard.writeText(passwordRef.current.value);
     }
 
-    const handleLogout = async()=>{
-        const logoutStatus = await logoutUser();
-        if(logoutStatus)
-            dispatch(logout());
-    }
-
     const setMasterPasswordTrue = () => {
           setIsMasterPasswordSet(true)
     }
@@ -109,29 +105,8 @@ function PasswordBar()
 
     return (
   <div id="page">
-    {/* Header */}
-    <div id="heading-text">
-      Password Generator
-      <div id="login-button">
-        {username ? (
-          <>
-            <span style={{ marginRight: "8px", display: "flex", alignItems: "center" }}>
-              <FaUser style={{ marginRight: "5px" }} /> {username}
-            </span>
-
-            <MasterKeyTimer/>
-
-            <button onClick={handleLogout} className="icon-btn" title="Logout">
-              <FaSignOutAlt /> Logout
-            </button>
-          </>
-        ) : (
-          <button onClick={() => navigate("/login")} className="icon-btn" title="Login">
-            <FaSignInAlt /> Login
-          </button>
-        )}
-      </div>
-    </div>
+  {/* Header */}
+      <Header />
     {/* Password Generator Section */}
     <div id="password-container">
       {username && isMasterPasswordSet && 
@@ -186,9 +161,7 @@ function PasswordBar()
 
     {/* Floating Credential Panel */}
     {username && isMasterPasswordSet && (
-      <div id="floating-credentials">
         <CredentialPanel  refreshToggle={refreshToggle}/>
-      </div>
     )}
   </div>
     );

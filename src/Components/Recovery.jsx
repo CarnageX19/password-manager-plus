@@ -2,7 +2,8 @@ import { useState } from "react"
 import CheckRecoveryForm from "./CheckRecoveryForm"
 import ChangePasswordForm from "./ChangePasswordForm"
 import "../Styles/Login.css"
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom";
+import Header from "./Header"
 
 function Recovery() {
     const [username, setUsername] = useState('');
@@ -11,6 +12,7 @@ function Recovery() {
 
     return (
     <>
+        <Header showAuthActions={false}/>
         {!passwordChanged && 
             (username==='' ?
             <CheckRecoveryForm notifyParentUsername={setUsername}/>

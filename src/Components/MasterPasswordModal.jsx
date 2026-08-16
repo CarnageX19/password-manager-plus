@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import "../Styles/DeleteBox.css"; // reuse same styling
+import { createPortal } from "react-dom";
 
 function MasterPasswordModal({ 
   isOpen, 
@@ -50,8 +51,6 @@ function MasterPasswordModal({
     try {
       const data = await onConfirm(masterPass,masterKey);
 
-      console.log(`MasterPasswordModal.jsx:${JSON.stringify(data)}`)
-
       const {responseCode,message} = data
       
       if (responseCode === 1)
@@ -68,7 +67,7 @@ function MasterPasswordModal({
     }
   };
 
-  return (
+  return createPortal(
     <div className="modal-backdrop">
       <div className="modal-box">
         <>
@@ -103,7 +102,7 @@ function MasterPasswordModal({
         </>
       </div>
     </div>
-  );
+  ,document.body);
 }
 
 export default MasterPasswordModal;

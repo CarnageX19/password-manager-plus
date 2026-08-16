@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import Header from "./Header";
 import "../Styles/Login.css"
 
 async function signupUser(username,password)
@@ -57,38 +58,41 @@ function Signup()
     };
     
     return (
-    <div className="auth-page">
-        <div className="auth-card">
-        <h2>Signup to use Password Manager.</h2>
-        <input type="text" placeholder="Username" onChange={e => setUsername(e.target.value)} />
-        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
-        <button className="icon-btn" onClick={handleSignup}>Signup</button>
-        <button className="secondary-btn" onClick={() => navigate("/login")}>
-            {recovery==''?"Already have an account? Login Here"
-            :"Go Back to login"}
-        </button>
-        <p>{message}</p>
-
-        {recovery!='' &&(<div className="recovery-box">
-
-            <h3>Recovery Key</h3>
-
-            <p className="recovery-warning">
-                Save this key somewhere safe. You will not be able to recover your account without it.
-            </p>
-
-            <div className="recovery-key">
-                {recovery}
-            </div>
-
-            <button className="copy-btn" onClick={copyRecovery}>
-                {copied ? "Copied ✓" : "Copy Key"}
+    <>
+    <Header showAuthActions={false}/>
+        <div className="auth-page">
+            <div className="auth-card">
+            <h2>Signup to use Password Manager.</h2>
+            <input type="text" placeholder="Username" onChange={e => setUsername(e.target.value)} />
+            <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
+            <button className="icon-btn" onClick={handleSignup}>Signup</button>
+            <button className="secondary-btn" onClick={() => navigate("/login")}>
+                {recovery==''?"Already have an account? Login Here"
+                :"Go Back to login"}
             </button>
+            <p>{message}</p>
 
-        </div>)}
+            {recovery!='' &&(<div className="recovery-box">
 
+                <h3>Recovery Key</h3>
+
+                <p className="recovery-warning">
+                    Save this key somewhere safe. You will not be able to recover your account without it.
+                </p>
+
+                <div className="recovery-key">
+                    {recovery}
+                </div>
+
+                <button className="copy-btn" onClick={copyRecovery}>
+                    {copied ? "Copied ✓" : "Copy Key"}
+                </button>
+
+                    </div>)}
+
+            </div>
         </div>
-    </div>
+    </>
     );
 
 }

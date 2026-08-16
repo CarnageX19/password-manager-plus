@@ -3,6 +3,7 @@ import {useState} from 'react'
 import { useDispatch } from "react-redux";
 import { setUser } from "../redux-slices/userLoginSlice";
 import login from "../services/login";
+import Header from "./Header";
 import "../Styles/Login.css"
 
 function Login()
@@ -15,7 +16,7 @@ function Login()
 
     const handleLogin = async (username,password)=>{
         const [isTokenGenerated,responseMsg] = await login(username,password);
-
+        setMessage("");
         if(isTokenGenerated)
         {
             dispatch(setUser(username));
@@ -26,17 +27,21 @@ function Login()
     }
 
     return (
-    <div className="auth-page">
-        <div className="auth-card">
-        <h2>Welcome Back!</h2>
-        <input type="text" placeholder="Username" onChange={e => setUsername(e.target.value)} />
-        <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
-        <button className="icon-btn" onClick={() => handleLogin(username, password)}>Login</button>
-        <button className="secondary-btn" onClick={() => navigate("/signup")}>
-            New? Signup Here
-        </button>
-        <p>{message}</p>
-        <p style={{color:'blue', cursor:'pointer'}} onClick = {()=>navigate('/recover')}>Forgot Password?</p>
+    <div>
+        <Header showAuthActions={false} />
+        <div className="auth-page">
+            <div className="auth-card">
+            <h2>Welcome Back!</h2>
+            <input type="text" placeholder="Username" onChange={e => setUsername(e.target.value)} />
+            <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
+            <button className="icon-btn" onClick={() => handleLogin(username, password)}>Login</button>
+            <button className="secondary-btn" onClick={() => navigate("/signup")}>
+                New? Signup Here
+            </button>
+            {message && <p className="error-message">{message}</p>}
+            <p style={{color:'blue', cursor:'pointer'}} onClick = {()=>navigate('/recover')}>Forgot Password?</p>
+            <p style={{color:'blue', cursor:'pointer'}} onClick = {()=>navigate('/')}> Head Back to Password Generator</p>
+            </div>
         </div>
     </div>
     );

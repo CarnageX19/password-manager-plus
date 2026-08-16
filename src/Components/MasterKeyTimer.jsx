@@ -38,8 +38,7 @@ function MasterKeyTimer()
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
 
-    const formattedTime =
-        `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    const formattedTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
     return (
         <div className={`vault-timer ${unlocked ? "unlocked" : "locked"}`}>
