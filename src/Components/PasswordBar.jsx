@@ -114,7 +114,11 @@ function PasswordBar()
         password={password} 
         onAdded={() => setRefreshToggle(prev => !prev)} 
       />}
-      {!isMasterPasswordSet && masterPasswordError}
+      {!isMasterPasswordSet && masterPasswordError && (
+        <div className="master-password-status">
+            {masterPasswordError}
+        </div>
+      )}
       {!isMasterPasswordSet && username && (
         <SetMasterPassword onMasterPasswordSet={setMasterPasswordTrue} />
       )}

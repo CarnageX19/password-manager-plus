@@ -32,7 +32,7 @@ function Login()
         <div className="auth-page">
             <div className="auth-card">
             <h2>Welcome Back!</h2>
-            <input type="text" placeholder="Username" onChange={e => setUsername(e.target.value)} />
+            <input type="text" placeholder="Email Address" onChange={e => setUsername(e.target.value)} />
             <input type="password" placeholder="Password" onChange={e => setPassword(e.target.value)} />
             <button className="icon-btn" onClick={() => handleLogin(username, password)}>Login</button>
             <button className="secondary-btn" onClick={() => navigate("/signup")}>

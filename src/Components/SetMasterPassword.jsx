@@ -67,7 +67,7 @@ function SetMasterPassword({ onMasterPasswordSet }) {
                 Set Master Password
             </button>
 
-            <p className="msg">{message}</p>
+            {message && <p className="msg">{message}</p>}
         </div>
     );
 
