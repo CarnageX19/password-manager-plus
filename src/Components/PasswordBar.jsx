@@ -132,15 +132,15 @@ function PasswordBar()
           ref={passwordRef}
           onChange={(e) => userTypedPassword(e.target.value)}
         />
-        <button onClick={copyToClipboard} className="icon-btn" title="Copy">
-          <FaCopy />
-        </button>
         <button
           onClick={() => setPassword(randomString({ length: range, symbols: useSymbols }))}
           className="icon-btn"
           title="Generate New"
         >
           <FaRedo />
+        </button>
+        <button onClick={copyToClipboard} className="icon-btn" title="Copy">
+          <FaCopy />
         </button>
       </div>
 

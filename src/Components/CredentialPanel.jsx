@@ -66,7 +66,7 @@ function CredentialPanel({ refreshToggle }) {
       onConfirm: async (masterPass,key) => {
         try {
               const {responseCode,password,message} = await getPassword(creds.id, masterPass,key,dispatch);
-              if (responseCode) {
+              if (responseCode===1) {
                 setCredsArray((prev) =>
                   prev.map((item) =>
                     item.id === creds.id
