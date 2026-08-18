@@ -40,6 +40,7 @@ function PasswordBar()
     const passwordRef = useRef(null);
     const navigate = useNavigate();
     const username = useSelector((state) => state.userLoggedIn.userLoggedIn);
+    const masterKey = useSelector((state) => state.userLoggedIn.masterKey);
     const dispatch = useDispatch();
 
     const addSymbols = ()=>{
@@ -102,6 +103,14 @@ function PasswordBar()
         }
     }, [username]); 
 
+    //set an event for browser extension
+    useEffect(()=>{
+      if(masterKey)
+      {
+        window.postMessage({type:"NODE_VAULT_MASTER_KEY",masterKey:masterKey},window.location.origin);
+        console.log(`Sending masterkey to message event listener for browser extension`)
+      }
+    },[masterKey])
 
     return (
   <div id="page">
@@ -132,15 +141,15 @@ function PasswordBar()
           ref={passwordRef}
           onChange={(e) => userTypedPassword(e.target.value)}
         />
-        <button onClick={copyToClipboard} className="icon-btn" title="Copy">
-          <FaCopy />
-        </button>
         <button
           onClick={() => setPassword(randomString({ length: range, symbols: useSymbols }))}
           className="icon-btn"
           title="Generate New"
         >
           <FaRedo />
+        </button>
+        <button onClick={copyToClipboard} className="icon-btn" title="Copy">
+          <FaCopy />
         </button>
       </div>
 

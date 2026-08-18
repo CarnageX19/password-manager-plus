@@ -3,13 +3,14 @@ import addCredentials from "../services/addCredentials";
 import MasterPasswordModal from "./MasterPasswordModal";
 import '../Styles/AddCredentials.css';
 import {logout} from "../redux-slices/userLoginSlice.js"
-import { useDispatch} from "react-redux";
+import { useDispatch, useSelector} from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { FaUser,FaPlus,FaGlobe } from "react-icons/fa";
 
 function AddCredentials({ password, onAdded }) {
+    const username = useSelector((state) => state.userLoggedIn.userLoggedIn)
     const [url,setUrl] = useState("https://");
-    const web_username = useRef();
+    const [webUsername,setWebUsername] = useState(username);
     const [modalOpen, setModalOpen] = useState(false);
     const [message,setMessage] = useState("Credentials added successfully!");
     const [errorMsg,setErrorMsg] = useState("");
@@ -38,8 +39,7 @@ function AddCredentials({ password, onAdded }) {
     };
 
     const handleUrlChange = (e) => {
-        const value = e.target.value;
-
+        const value = e.target.value;//url
         setUrl(value);
 
         if (value === "http://" || value === "https://") {
@@ -58,6 +58,10 @@ function AddCredentials({ password, onAdded }) {
         setDisableClick(false);
     };
 
+    const handleWebUsernameChange = (e)=>{
+        setWebUsername(e.target.value);
+    }
+
     //addConfirm makes the API call and is passed to onConfirm in MasterPasswordModal
     const addConfirm = async (masterPass,masterKey) => {
 
@@ -69,7 +73,7 @@ function AddCredentials({ password, onAdded }) {
         try {
             const resp = await addCredentials(
                 url,
-                web_username.current.value,//web username
+                webUsername,//web username
                 password,
                 masterPass,
                 masterKey,
@@ -110,8 +114,9 @@ function AddCredentials({ password, onAdded }) {
                     <input
                         className="cred-input"
                         type="text"
-                        ref={web_username}
+                        value={webUsername}
                         placeholder="Enter username"
+                        onChange={handleWebUsernameChange}
                     />
                 </div>
                 <button onClick={handleAddClick} disabled={disableClick} className="cred-btn">
