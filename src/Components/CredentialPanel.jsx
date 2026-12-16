@@ -227,7 +227,7 @@ function CredentialPanel({ refreshToggle }) {
           filteredCreds.map((creds) => (
             <li key={creds.id} className="credential-item">
               <div className="credential-site">
-                <a href={creds.url} target="_blank" rel="noreferrer">
+                <a href={`${creds.url.startsWith('http')?'':'https://'}${creds.url}`} target="_blank" rel="noreferrer">
                   {creds.url}
                 </a>
               </div>

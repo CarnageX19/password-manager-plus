@@ -29,3 +29,4 @@ localhost.pem
 
 #Environment variables
 .env
+keys/
