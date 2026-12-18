@@ -29,4 +29,6 @@ localhost.pem
 
 #Environment variables
 .env
+.env.production
+#SSL Keys
 keys/

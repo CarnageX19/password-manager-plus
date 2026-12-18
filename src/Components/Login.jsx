@@ -1,8 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import {useState} from 'react'
+import {useState,useEffect} from 'react'
 import { useDispatch } from "react-redux";
 import { setUser } from "../redux-slices/userLoginSlice";
 import login from "../services/login";
+import checkTokenValidity from "../services/checkTokenValidity";
 import Header from "./Header";
 import "../Styles/Login.css"
 
@@ -13,6 +14,7 @@ function Login()
     const [password,setPassword] = useState("");
     const [message,setMessage]=useState("");
     const dispatch = useDispatch();
+    const [checkingAuth, setCheckingAuth] = useState(true);
 
     const handleLogin = async (username,password)=>{
         const [isTokenGenerated,responseMsg] = await login(username,password);
@@ -26,6 +28,53 @@ function Login()
             setMessage(responseMsg);
     }
 
+    useEffect(() => {
+        let isMounted = true;
+        const restoreSession = async () => {
+            try {
+                const session = await checkTokenValidity();
+                if (!isMounted) 
+                    return;
+                //Existing session is valid
+                dispatch(setUser(session.username));
+                //Replace login in browser history
+                navigate("/", { replace: true });
+            }
+            catch (error) {
+                if (!isMounted) 
+                    return;
+                // These are expected when the user is not authenticated
+                if (error.message === "AUTH_EXPIRED" ||error.message === "AUTH_INVALID") 
+                    return;
+                // Actual network/server error
+                setMessage("Unable to verify your session. Please try again.");
+            }
+            finally {
+                if (isMounted) 
+                    setCheckingAuth(false);
+            }
+        };
+
+        restoreSession();
+
+        return () => {
+            isMounted = false;
+        };
+
+    }, [dispatch, navigate]);
+
+
+    if (checkingAuth) 
+    {
+        return (
+        <div>
+            <Header showAuthActions={false} />
+            <div className="auth-page">
+                <p>Checking your session...</p>
+            </div>
+        </div>
+        );
+    }
     return (
     <div>
         <Header showAuthActions={false} />
